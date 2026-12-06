@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
+import { captureCheckoutEmail } from '@/actions/cart-email';
 import {
   createCheckout,
   fetchInternationalOptions,
@@ -111,6 +112,20 @@ interface Props {
 
 export function CheckoutForm({ cart, installmentsMax, paymentMethods, usdRate, countries, defaults }: Props) {
   const [state, action] = useActionState<CheckoutState | null, FormData>(createCheckout, null);
+
+  // Guarda el correo en el carrito apenas se escribe, para poder recordarle
+  // la compra si abandona antes de pagar. Una vez por valor distinto.
+  const capturedRef = useRef('');
+  const captureContact = (form: HTMLFormElement | null) => {
+    if (!form) return;
+    const data = new FormData(form);
+    const email = String(data.get('email') ?? '').trim();
+    const firstName = String(data.get('firstName') ?? '').trim();
+    const key = `${email}|${firstName}`;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || capturedRef.current === key) return;
+    capturedRef.current = key;
+    captureCheckoutEmail({ email, firstName }).catch(() => {});
+  };
 
   const [region, setRegion] = useState(defaults.region);
   const [commune, setCommune] = useState(defaults.commune);
@@ -307,10 +322,19 @@ export function CheckoutForm({ cart, installmentsMax, paymentMethods, usdRate, c
               required
               defaultValue={defaults.email}
               error={errors.email}
+              autoComplete="email"
+              onBlur={(e) => captureContact(e.currentTarget.form)}
               help="Ahí llega la confirmación y el seguimiento."
               className="sm:col-span-2"
             />
-            <Input label="Nombre" name="firstName" required defaultValue={defaults.firstName} error={errors.firstName} />
+            <Input
+              label="Nombre"
+              name="firstName"
+              required
+              defaultValue={defaults.firstName}
+              error={errors.firstName}
+              onBlur={(e) => captureContact(e.currentTarget.form)}
+            />
             <Input label="Apellido" name="lastName" required defaultValue={defaults.lastName} error={errors.lastName} />
             <Input
               label="Teléfono"

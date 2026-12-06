@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { headers } from 'next/headers';
 import { prisma } from '@/lib/db';
 import { rateLimit } from '@/lib/rate-limit';
+import { readCartToken } from '@/lib/cart';
+import { attachEmailToCart } from '@/lib/cart-recovery';
 
 const schema = z.object({
   email: z.string().email('Ingresa un correo válido.'),
@@ -39,6 +41,8 @@ export async function subscribeNewsletter(
       create: { email, source: parsed.data.source ?? 'footer' },
       update: {},
     });
+    // Si tiene algo en el carrito, ese correo sirve para recordárselo.
+    await attachEmailToCart(await readCartToken(), { email, source: 'newsletter' }).catch(() => false);
     return { ok: true, message: 'Listo. Te avisamos de reposiciones y torneos.' };
   } catch {
     return { ok: false, message: 'No pudimos registrarte. Intenta de nuevo.' };

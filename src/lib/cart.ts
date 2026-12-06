@@ -7,6 +7,7 @@ import { evaluateCoupon } from './pricing';
 import { getSession } from './auth';
 import { colorLabel } from './colors';
 import { variantPrice } from '@/lib/variant-price';
+import { markCartConverted } from './cart-recovery';
 
 const CART_COOKIE = 'taupoc_cart';
 const CART_MAX_AGE = 60 * 60 * 24 * 45;
@@ -50,6 +51,8 @@ export interface CartSummary {
   couponError: string | null;
   weightGrams: number;
   hasIssues: boolean;
+  /** Correo guardado para recordarle el carrito, si lo dejó. */
+  contactEmail: string | null;
 }
 
 export const EMPTY_CART: CartSummary = {
@@ -64,6 +67,7 @@ export const EMPTY_CART: CartSummary = {
   couponError: null,
   weightGrams: 0,
   hasIssues: false,
+  contactEmail: null,
 };
 
 /** Token del carrito desde el cookie. No crea nada. */
@@ -86,6 +90,21 @@ export async function ensureCartToken(): Promise<string> {
     maxAge: CART_MAX_AGE,
   });
   return token;
+}
+
+/**
+ * Deja este carrito como el del navegador. Lo usa el enlace del correo de
+ * recordatorio, que puede abrirse en otro dispositivo que el original.
+ */
+export async function adoptCartToken(token: string) {
+  const store = await cookies();
+  store.set(CART_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: await cookieSecure(),
+    path: '/',
+    maxAge: CART_MAX_AGE,
+  });
 }
 
 export async function getOrCreateCart() {
@@ -184,6 +203,7 @@ export async function getCart(): Promise<CartSummary> {
       cart.couponCode && !evaluation.ok ? (evaluation.reason ?? 'Cupón inválido.') : null,
     weightGrams,
     hasIssues: lines.some((l) => l.overStock),
+    contactEmail: cart.email,
   };
 }
 
@@ -198,7 +218,9 @@ export async function getCartCount(): Promise<number> {
   return result._sum.quantity ?? 0;
 }
 
-export async function clearCart(cartId: string) {
+/** Vacía el carrito tras crear un pedido. Con `orderNumber` cuenta como compra para los recordatorios. */
+export async function clearCart(cartId: string, orderNumber?: string) {
   await prisma.cartItem.deleteMany({ where: { cartId } });
   await prisma.cart.update({ where: { id: cartId }, data: { couponCode: null } });
+  await markCartConverted(cartId, orderNumber).catch(() => null);
 }

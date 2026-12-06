@@ -366,7 +366,7 @@ export async function createCheckout(
       message: 'Esperando la transferencia del cliente.',
     });
     await sendAdminTransferPending(mailData).catch(() => {});
-    if (cart.id) await clearCart(cart.id);
+    if (cart.id) await clearCart(cart.id, order.number);
     revalidatePath('/', 'layout');
     redirect(`/checkout/resultado?order=${order.number}&estado=transferencia`);
   }
@@ -379,7 +379,7 @@ export async function createCheckout(
         where: { id: order.id },
         data: { paypalOrderId: paypal.id, chargedCurrency: 'USD', chargedCents: amountCents },
       });
-      if (cart.id) await clearCart(cart.id);
+      if (cart.id) await clearCart(cart.id, order.number);
       revalidatePath('/', 'layout');
       redirect(paypal.approveUrl);
     } catch (error) {
@@ -407,7 +407,7 @@ export async function createCheckout(
       type: 'payment_unavailable',
       message: 'Mercado Pago no está configurado. Pedido pendiente de cobro manual.',
     });
-    if (cart.id) await clearCart(cart.id);
+    if (cart.id) await clearCart(cart.id, order.number);
     revalidatePath('/', 'layout');
     redirect(`/checkout/resultado?order=${order.number}&estado=sin-pasarela`);
   }
@@ -455,7 +455,7 @@ export async function createCheckout(
     };
   }
 
-  if (cart.id) await clearCart(cart.id);
+  if (cart.id) await clearCart(cart.id, order.number);
   revalidatePath('/', 'layout');
   redirect(initPoint);
 }

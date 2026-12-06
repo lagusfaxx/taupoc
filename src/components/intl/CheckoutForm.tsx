@@ -1,5 +1,6 @@
 'use client';
 
+import { captureCheckoutEmail } from '@/actions/cart-email';
 import { useEffect, useState, useTransition } from 'react';
 import {
   intlShippingOptions,
@@ -180,6 +181,11 @@ export function IntlCheckoutForm({
               name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              onBlur={() => {
+                if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+                  captureCheckoutEmail({ email: email.trim(), storefront: 'INTL' }).catch(() => {});
+                }
+              }}
               type="email"
               autoComplete="email"
               className={FIELD}

@@ -183,6 +183,10 @@ let running: Promise<void> | null = null;
  * (Next resuelve los metadatos y la página de la ficha en paralelo).
  */
 export async function sweepExpiredReservations(): Promise<void> {
+  // Los recordatorios de carrito van aparte y sin esperar: un correo lento no
+  // debe demorar la página. Import dinámico para no arrastrar el módulo de
+  // correo a cada importador de reservas.
+  void import('./cart-recovery').then((m) => m.sweepCartReminders()).catch(() => null);
   if (running) return running;
   if (Date.now() - lastSweep < 30_000) return;
   lastSweep = Date.now();

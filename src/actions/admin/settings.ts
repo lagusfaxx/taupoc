@@ -3,6 +3,7 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
+import { prisma } from '@/lib/db';
 import { saveSettings } from '@/lib/settings';
 import { parseCLP } from '@/lib/money';
 import { clampPercent } from '@/lib/payment-methods';
@@ -47,6 +48,11 @@ const schema = z.object({
   notifyAdminNewOrder: z.string().optional(),
   notifyLowStock: z.string().optional(),
 
+  cartRecoveryEnabled: z.string().optional(),
+  cartRecoveryFirstHours: z.string().optional(),
+  cartRecoverySecondHours: z.string().optional(),
+  cartRecoveryCoupon: z.string().max(40).optional(),
+
 });
 
 export async function updateSettings(
@@ -70,6 +76,14 @@ export async function updateSettings(
   }
   if (transferEnabled && !transferInstructions) {
     return { ok: false, message: 'Ingresa los datos de la cuenta para recibir transferencias.' };
+  }
+
+  const cartRecoveryFirstHours = Math.min(72, Math.max(1, Math.round(Number(d.cartRecoveryFirstHours ?? 1)) || 1));
+  const secondRaw = Math.round(Number(d.cartRecoverySecondHours ?? 24));
+  const cartRecoverySecondHours = secondRaw > 0 ? Math.min(168, Math.max(cartRecoveryFirstHours + 1, secondRaw)) : 0;
+  const cartRecoveryCoupon = d.cartRecoveryCoupon?.trim().toUpperCase() ?? '';
+  if (cartRecoveryCoupon && !(await prisma.coupon.findUnique({ where: { code: cartRecoveryCoupon } }))) {
+    return { ok: false, message: `El cupón ${cartRecoveryCoupon} no existe. Créalo en Cupones o deja el campo vacío.` };
   }
 
   await saveSettings({
@@ -110,6 +124,11 @@ export async function updateSettings(
     notifyOrderEmail: d.notifyOrderEmail === 'on',
     notifyAdminNewOrder: d.notifyAdminNewOrder === 'on',
     notifyLowStock: d.notifyLowStock === 'on',
+
+    cartRecoveryEnabled: d.cartRecoveryEnabled === 'on',
+    cartRecoveryFirstHours,
+    cartRecoverySecondHours,
+    cartRecoveryCoupon,
   });
 
   revalidatePath('/', 'layout');

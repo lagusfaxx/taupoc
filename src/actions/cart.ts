@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { getOrCreateCart, readCartToken } from '@/lib/cart';
+import { touchCart } from '@/lib/cart-recovery';
 import { evaluateCoupon } from '@/lib/pricing';
 import { getSession } from '@/lib/auth';
 import { sweepExpiredReservations } from '@/lib/reservations';
@@ -81,6 +82,8 @@ export async function addToCart(
     update: { quantity },
   });
 
+  await touchCart(cart.id);
+
   // Registro para la demanda de tallas: qué se agrega aunque después no se compre.
   const added = quantity - (existing?.quantity ?? 0);
   if (added > 0) {
@@ -135,6 +138,8 @@ export async function updateCartItem(itemId: string, quantity: number): Promise<
     include: { variant: true },
   });
   if (!item) return { ok: false, message: 'No encontramos ese producto en tu carrito.' };
+
+  await touchCart(item.cartId);
 
   if (quantity <= 0) {
     await prisma.cartItem.delete({ where: { id: item.id } });
@@ -202,7 +207,7 @@ export async function applyCoupon(
     return { ok: false, message: evaluation.reason ?? 'El cupón no es válido.' };
   }
 
-  await prisma.cart.update({ where: { id: cart.id }, data: { couponCode: code } });
+  await prisma.cart.update({ where: { id: cart.id }, data: { couponCode: code, activityAt: new Date() } });
   revalidatePath('/carrito');
   revalidatePath('/checkout');
   const conOferta = cart.items.some((i) => variantPrice(i.variant, i.variant.product.basePrice).percent != null);

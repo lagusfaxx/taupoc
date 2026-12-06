@@ -284,9 +284,32 @@ y reglas por peso o por monto sin tocar código ni volver a desplegar.
   región y uso de cupones, por período.
 - **Ajustes** — logo, identidad, umbral de envío gratis, cuotas, barra de anuncio,
   portada, Google Analytics, Google Tag Manager, Meta Pixel y notificaciones.
+- **Carritos abandonados** — ver la sección siguiente.
 - **Exportación a CSV** en pedidos, productos, inventario, clientes,
   cotizaciones y ventas, con separador y codificación compatibles con Excel en
   español.
+
+### Carritos abandonados
+
+El carrito vive en un cookie anónimo, así que la tienda captura el correo en
+cuanto aparece y lo guarda en el mismo carrito:
+
+- **Checkout**: al salir del campo de correo o de nombre, antes de pagar.
+- **Carrito**: cuadro "¿Lo terminas después?" para quien no tiene cuenta.
+- **Ruleta y newsletter**: si la persona tiene productos en el carrito.
+- **Cuenta**: el carrito de un cliente con sesión ya usa su correo.
+
+Con el correo, la tienda manda hasta dos recordatorios (por defecto a la hora y
+a las 24 horas sin actividad) con los productos, sus fotos y un botón que abre
+ese mismo carrito en cualquier dispositivo. El segundo puede llevar un cupón que
+queda aplicado al abrir el enlace. Se detiene solo si la persona compra (en
+cualquier dispositivo), vacía el carrito, se agota todo o se da de baja; la baja
+funciona con un clic y con el botón "Anular suscripción" de Gmail.
+
+Se configura en **Ajustes → Carritos abandonados** y se mide en **Reportes →
+Carritos abandonados** (con correo, recordados, recuperados). Los recordatorios
+salen con la tarea programada `/api/cron/reservas` y con el tráfico de la
+tienda, como mucho cada 5 minutos. Requieren proveedor de correo configurado.
 
 ### Meta Pixel
 

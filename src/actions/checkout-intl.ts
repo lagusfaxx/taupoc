@@ -295,7 +295,7 @@ export async function placeIntlOrder(
       brandName: 'TAUPOC',
     });
     await prisma.order.update({ where: { id: order.id }, data: { paypalOrderId: paypal.id } });
-    if (cart.id) await clearCart(cart.id);
+    if (cart.id) await clearCart(cart.id, order.number);
     return { ok: true, message: 'Te llevamos a PayPal…', redirectTo: paypal.approveUrl };
   } catch (error) {
     console.error('[checkout-intl:paypal]', error);

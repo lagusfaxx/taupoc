@@ -6,6 +6,8 @@ import { formatCLP } from '@/lib/money';
 import { buildMetadata } from '@/lib/seo';
 import { CartLineItem } from '@/components/store/CartLineItem';
 import { CouponForm } from '@/components/store/CouponForm';
+import { SaveCartForm } from '@/components/store/SaveCartForm';
+import { getSession } from '@/lib/auth';
 import { Empty } from '@/components/ui/Empty';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconCart, IconShield, IconTruck } from '@/components/ui/Icons';
@@ -18,8 +20,15 @@ export const metadata: Metadata = buildMetadata({
   noIndex: true,
 });
 
-export default async function CartPage() {
-  const [cart, settings] = await Promise.all([getCart(), getSettings()]);
+export default async function CartPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ recuperado?: string }>;
+}) {
+  const [cart, settings, session, params] = await Promise.all([getCart(), getSettings(), getSession(), searchParams]);
+  const recovered = params.recuperado === '1';
+  // Sin cuenta ni correo no hay cómo recordarle el carrito: se lo pedimos.
+  const askEmail = settings.cartRecoveryEnabled && !session && !cart.contactEmail && !recovered;
 
   if (cart.lines.length === 0) {
     return (
@@ -55,6 +64,12 @@ export default async function CartPage() {
         {cart.itemCount} {cart.itemCount === 1 ? 'producto' : 'productos'}
       </p>
 
+      {recovered ? (
+        <p className="mt-6 border border-signal-ok/40 bg-signal-ok/10 px-4 py-3 text-[14px] text-signal-ok" role="status">
+          Recuperamos tu carrito{cart.couponCode ? ` con el cupón ${cart.couponCode} aplicado` : ''}. Revisa las tallas y termina tu compra.
+        </p>
+      ) : null}
+
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
         <div>
           {/* Barra de progreso hacia envío gratis */}
@@ -83,6 +98,12 @@ export default async function CartPage() {
               <CartLineItem key={line.itemId} line={line} />
             ))}
           </ul>
+
+          {askEmail ? (
+            <div className="mt-8">
+              <SaveCartForm />
+            </div>
+          ) : null}
 
           <Link
             href="/catalogo"

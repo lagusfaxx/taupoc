@@ -369,25 +369,32 @@ export interface AbandonedCart {
   units: number;
   value: number;
   items: string;
+  /** `id` vacío: el correo se capturó sin cuenta (checkout, carrito, ruleta). */
   customer: { id: string; name: string; email: string } | null;
+  emailSource: string | null;
+  remindersSent: number;
 }
 
 /**
  * Carritos con productos que llevan más de dos horas sin moverse y menos de
- * treinta días. Los que tienen cuenta se pueden recuperar escribiéndoles.
+ * treinta días. Los que tienen cuenta o dejaron su correo se pueden recuperar.
  */
 export async function abandonedCarts(limit = 8) {
   const now = Date.now();
   const carts = await prisma.cart.findMany({
     where: {
-      updatedAt: { lt: new Date(now - 2 * 3600_000), gt: new Date(now - 30 * 86400_000) },
+      activityAt: { lt: new Date(now - 2 * 3600_000), gt: new Date(now - 30 * 86400_000) },
       items: { some: {} },
     },
-    orderBy: { updatedAt: 'desc' },
+    orderBy: { activityAt: 'desc' },
     select: {
       id: true,
-      updatedAt: true,
+      activityAt: true,
       userId: true,
+      email: true,
+      firstName: true,
+      emailSource: true,
+      remindersSent: true,
       items: {
         select: {
           quantity: true,
@@ -413,17 +420,30 @@ export async function abandonedCarts(limit = 8) {
 
   const rows: AbandonedCart[] = carts.map((c) => ({
     cartId: c.id,
-    updatedAt: c.updatedAt,
+    updatedAt: c.activityAt,
     units: c.items.reduce((s, i) => s + i.quantity, 0),
     value: c.items.reduce((s, i) => s + i.quantity * (unitPriceOf(i.variant, i.variant.product.basePrice)), 0),
     items: c.items.map((i) => `${i.variant.product.name} T${i.variant.size}`).join(', '),
-    customer: c.userId ? userMap.get(c.userId) ?? null : null,
+    customer:
+      (c.userId ? userMap.get(c.userId) : undefined) ??
+      (c.email ? { id: '', name: c.firstName ?? '', email: c.email } : null),
+    emailSource: c.userId && userMap.has(c.userId) ? 'cuenta' : c.emailSource,
+    remindersSent: c.remindersSent,
   }));
+
+  // Recordatorios del mismo periodo y cuántos terminaron en pedido.
+  const since = new Date(now - 30 * 86400_000);
+  const [reminded, recovered] = await Promise.all([
+    prisma.cart.count({ where: { lastReminderAt: { gt: since } } }),
+    prisma.cart.count({ where: { recoveredAt: { gt: since } } }),
+  ]);
 
   return {
     count: rows.length,
     value: rows.reduce((s, r) => s + r.value, 0),
     reachable: rows.filter((r) => r.customer).length,
+    reminded,
+    recovered,
     // Primero los que se pueden contactar, después los de más valor.
     list: [...rows]
       .sort((a, b) => Number(Boolean(b.customer)) - Number(Boolean(a.customer)) || b.value - a.value)
