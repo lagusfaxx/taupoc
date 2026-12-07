@@ -13,6 +13,9 @@ const COLUMNS = [
       { label: 'Competencia mujer — knee suits', href: '/traje-de-bano-de-competencia-mujer' },
       { label: 'Competencia hombre — jammers', href: '/traje-de-bano-de-competencia-hombre' },
       { label: 'Niñas, niños y juveniles', href: '/trajes-de-competencia-juveniles' },
+      { label: 'Natación máster', href: '/traje-de-competencia-natacion-master' },
+      { label: 'Gorros de competencia', href: '/gorro-de-natacion-de-competencia' },
+      { label: 'Precios', href: '/precio-traje-de-competencia' },
       { label: 'R-SKIN o VEL-SKIN', href: '/lineas' },
       { label: 'Ver todo', href: '/catalogo' },
     ],
@@ -22,6 +25,8 @@ const COLUMNS = [
     links: [
       { label: 'Guía de tallas', href: '/guia-de-tallas' },
       { label: 'Cómo ponerse el traje', href: '/como-ponerse-un-traje-de-competencia' },
+      { label: 'Cómo cuidar el traje', href: '/como-cuidar-un-traje-de-competencia' },
+      { label: 'Retiro en Santiago', href: '/trajes-de-competencia-santiago' },
       { label: 'Envíos y plazos', href: '/envios' },
       { label: 'Compras desde fuera de Chile', href: 'https://taupoc.lat' },
       { label: 'Cambios y devoluciones', href: '/devoluciones' },
@@ -33,7 +38,7 @@ const COLUMNS = [
     title: 'TAUPOC Chile',
     links: [
       { label: 'La marca', href: '/marca' },
-      { label: 'Homologación World Aquatics', href: '/marca#homologacion' },
+      { label: 'Homologación World Aquatics', href: '/trajes-homologados-world-aquatics' },
       { label: 'Clubes y equipos', href: '/clubes' },
       { label: 'Venta por mayor', href: '/venta-por-mayor' },
       { label: 'Blog', href: '/blog' },

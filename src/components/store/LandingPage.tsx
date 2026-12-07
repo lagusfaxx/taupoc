@@ -21,13 +21,17 @@ export function landingMetadata(landing: Landing): Metadata {
  * Google todavía no indexa reciben enlaces desde páginas con contenido.
  */
 export async function LandingPage({ landing }: { landing: Landing }) {
-  // Sin género se piden los dos por separado: así quedan fuera los accesorios.
+  // Sin género se piden los dos por separado: así quedan fuera los unisex
+  // (gorros). Hombre y mujer van solo con trajes: un polerón cargado como
+  // "hombre" no debe salir en la página del jammer. La página de unisex
+  // (gorros) sí muestra accesorios.
+  const kind = landing.gender === 'UNISEX' ? undefined : ('SWIMSUIT' as const);
   const [found, settings] = await Promise.all([
     landing.gender
-      ? getCatalog({ gender: landing.gender, sizes: landing.sizes })
+      ? getCatalog({ gender: landing.gender, kind, sizes: landing.sizes })
       : Promise.all([
-          getCatalog({ gender: 'MALE', sizes: landing.sizes }),
-          getCatalog({ gender: 'FEMALE', sizes: landing.sizes }),
+          getCatalog({ gender: 'MALE', kind, sizes: landing.sizes }),
+          getCatalog({ gender: 'FEMALE', kind, sizes: landing.sizes }),
         ]).then(([men, women]) => [...women, ...men]),
     getSettings(),
   ]);
