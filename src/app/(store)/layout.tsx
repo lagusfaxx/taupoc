@@ -10,9 +10,11 @@ import { rouletteSegments, rouletteVisible } from '@/lib/roulette';
 import { getRoulette } from '@/lib/roulette-store';
 import { getTopSizeDeal } from '@/lib/catalog';
 import { DealPopup } from '@/components/store/DealPopup';
+import { Snowfall } from '@/components/store/xmas/Snowfall';
+import { getChristmas } from '@/lib/christmas';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [settings, roulette] = await Promise.all([getSettings(), getRoulette()]);
+  const [settings, roulette, christmas] = await Promise.all([getSettings(), getRoulette(), getChristmas()]);
   const deal = settings.dealPopupEnabled ? await getTopSizeDeal().catch(() => null) : null;
   return (
     <MetaPixel pixelId={settings.metaPixelId}>
@@ -35,6 +37,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       </StorePrefs>
       <WhatsAppButton phone={settings.whatsapp} message="Hola, les escribo desde taupoc.cl." />
       {deal ? <DealPopup deal={deal} /> : null}
+      {christmas?.snow ? <Snowfall /> : null}
       {rouletteVisible(roulette, 'CL') ? (
         <RouletteWheel
           segments={rouletteSegments(roulette, 'CL')}

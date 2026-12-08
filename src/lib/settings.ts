@@ -101,6 +101,23 @@ export interface SiteSettings {
   cartRecoverySecondHours: number;
   /** Cupón que se ofrece solo en el segundo recordatorio. Vacío: sin cupón. */
   cartRecoveryCoupon: string;
+
+  // Temporada navideña
+  /** Enciende la estética de Navidad: barra, portada, regalos y nieve. */
+  christmasEnabled: boolean;
+  /** Titular del banner navideño de la portada. */
+  christmasHeadline: string;
+  /** Bajada del banner. {cupon} y {descuento} se reemplazan al mostrarlo. */
+  christmasSubtitle: string;
+  /** Cupón que promociona la campaña. Vacío: el banner no muestra cupón. */
+  christmasCoupon: string;
+  /**
+   * Último día (AAAA-MM-DD, hora de Chile) para comprar y recibir antes del
+   * 24. La barra cuenta los días que faltan; pasado ese día lo deja de decir.
+   */
+  christmasShipBy: string;
+  /** Nieve cayendo sobre la tienda. Se apaga sola con movimiento reducido. */
+  christmasSnow: boolean;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -149,6 +166,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   cartRecoveryFirstHours: 1,
   cartRecoverySecondHours: 24,
   cartRecoveryCoupon: '',
+
+  christmasEnabled: false,
+  christmasHeadline: 'Regala velocidad esta Navidad',
+  christmasSubtitle: 'Trajes homologados World Aquatics para la competencia del próximo año.',
+  christmasCoupon: '',
+  christmasShipBy: '',
+  christmasSnow: true,
 };
 
 const SETTINGS_KEY = 'site';

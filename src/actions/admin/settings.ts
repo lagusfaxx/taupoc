@@ -53,6 +53,17 @@ const schema = z.object({
   cartRecoverySecondHours: z.string().optional(),
   cartRecoveryCoupon: z.string().max(40).optional(),
 
+  christmasEnabled: z.string().optional(),
+  christmasHeadline: z.string().max(80).optional(),
+  christmasSubtitle: z.string().max(220).optional(),
+  christmasCoupon: z.string().max(40).optional(),
+  christmasShipBy: z
+    .string()
+    .trim()
+    .regex(/^(\d{4}-\d{2}-\d{2})?$/, 'La fecha límite de despacho debe ser AAAA-MM-DD.')
+    .optional(),
+  christmasSnow: z.string().optional(),
+
 });
 
 export async function updateSettings(
@@ -84,6 +95,11 @@ export async function updateSettings(
   const cartRecoveryCoupon = d.cartRecoveryCoupon?.trim().toUpperCase() ?? '';
   if (cartRecoveryCoupon && !(await prisma.coupon.findUnique({ where: { code: cartRecoveryCoupon } }))) {
     return { ok: false, message: `El cupón ${cartRecoveryCoupon} no existe. Créalo en Cupones o deja el campo vacío.` };
+  }
+
+  const christmasCoupon = d.christmasCoupon?.trim().toUpperCase() ?? '';
+  if (christmasCoupon && !(await prisma.coupon.findUnique({ where: { code: christmasCoupon } }))) {
+    return { ok: false, message: `El cupón ${christmasCoupon} no existe. Créalo en Cupones o deja el campo vacío.` };
   }
 
   await saveSettings({
@@ -129,6 +145,13 @@ export async function updateSettings(
     cartRecoveryFirstHours,
     cartRecoverySecondHours,
     cartRecoveryCoupon,
+
+    christmasEnabled: d.christmasEnabled === 'on',
+    christmasHeadline: d.christmasHeadline?.trim() ?? '',
+    christmasSubtitle: d.christmasSubtitle?.trim() ?? '',
+    christmasCoupon,
+    christmasShipBy: d.christmasShipBy?.trim() ?? '',
+    christmasSnow: d.christmasSnow === 'on',
   });
 
   revalidatePath('/', 'layout');

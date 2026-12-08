@@ -370,6 +370,63 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
               </Card>
             ),
           },
+          {
+            id: 'navidad',
+            label: 'Navidad',
+            content: (
+              <Card
+                title="Temporada navideña"
+                description="Barra de campaña con cupón y cuenta regresiva, portada navideña con guía de regalos y nieve sobre la tienda. Al apagarla, todo vuelve a como estaba."
+              >
+                <div className="space-y-4">
+                  <Checkbox
+                    name="christmasEnabled"
+                    defaultChecked={settings.christmasEnabled}
+                    label="Encender la estética de Navidad en taupoc.cl"
+                    help="Mientras esté encendida, la barra de campaña reemplaza a la barra de anuncio y la portada navideña va sobre los bloques del inicio."
+                  />
+                  <Input
+                    label="Titular del banner"
+                    name="christmasHeadline"
+                    maxLength={80}
+                    defaultValue={settings.christmasHeadline}
+                  />
+                  <Textarea
+                    label="Bajada del banner"
+                    name="christmasSubtitle"
+                    rows={2}
+                    maxLength={220}
+                    defaultValue={settings.christmasSubtitle}
+                    help="Puedes usar {cupon} y {descuento}: se reemplazan por el código y el descuento del cupón."
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Input
+                      label="Cupón de la campaña"
+                      hint="opcional"
+                      name="christmasCoupon"
+                      defaultValue={settings.christmasCoupon}
+                      placeholder="NAVIDAD15"
+                      help="Código de un cupón ya creado en Cupones. Solo se muestra mientras esté activo y vigente."
+                    />
+                    <Input
+                      label="Último día para recibir antes del 24"
+                      hint="opcional"
+                      name="christmasShipBy"
+                      type="date"
+                      defaultValue={settings.christmasShipBy}
+                      help="La barra cuenta los días que faltan. Pasada la fecha deja de decirlo."
+                    />
+                  </div>
+                  <Checkbox
+                    name="christmasSnow"
+                    defaultChecked={settings.christmasSnow}
+                    label="Nieve cayendo sobre la tienda"
+                    help="Liviana y sin bloquear clics. No sale en carrito, checkout ni cuenta, ni a quien tiene activado reducir movimiento."
+                  />
+                </div>
+              </Card>
+            ),
+          },
         ]}
       />
 

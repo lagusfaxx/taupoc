@@ -57,6 +57,14 @@ const config: Config = {
           faint: '#8E9197',
         },
         hairline: '#E6E6E3',
+        // Temporada navideña: rojo, pino y oro sobre el negro de siempre.
+        xmas: {
+          red: '#C8102E',
+          'red-deep': '#8E0B20',
+          pine: '#0F6B43',
+          'pine-deep': '#0A3D27',
+          gold: '#E9C46A',
+        },
         cobalt: {
           DEFAULT: '#1A3CFF',
           hover: '#0F2BD6',
@@ -120,6 +128,18 @@ const config: Config = {
           '0%': { transform: 'scale(.5)', opacity: '.85' },
           '100%': { transform: 'scale(1.7)', opacity: '0' },
         },
+        snowfall: {
+          '0%': { transform: 'translate3d(0,-10vh,0)' },
+          '100%': { transform: 'translate3d(var(--drift, 0px),110vh,0)' },
+        },
+        twinkle: {
+          '0%,100%': { opacity: '1', transform: 'scale(1)' },
+          '50%': { opacity: '.45', transform: 'scale(.8)' },
+        },
+        swing: {
+          '0%,100%': { transform: 'rotate(-4deg)' },
+          '50%': { transform: 'rotate(4deg)' },
+        },
       },
       animation: {
         'rise-in': 'rise-in .6s cubic-bezier(.2,.7,.2,1) both',
@@ -128,6 +148,9 @@ const config: Config = {
         'cart-pop': 'cart-pop .42s cubic-bezier(.2,.9,.25,1.4) both',
         'cart-nudge': 'cart-nudge .5s cubic-bezier(.2,.7,.2,1) both',
         'cart-ring': 'cart-ring .6s cubic-bezier(.2,.7,.2,1) forwards',
+        snowfall: 'snowfall linear infinite',
+        twinkle: 'twinkle 2.4s ease-in-out infinite',
+        swing: 'swing 3.2s ease-in-out infinite',
       },
       transitionTimingFunction: {
         tech: 'cubic-bezier(.2,.7,.2,1)',

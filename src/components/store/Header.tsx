@@ -6,20 +6,23 @@ import { formatCLP } from '@/lib/money';
 import { getCartCount } from '@/lib/cart';
 import { getSession } from '@/lib/auth';
 import { getNav } from '@/lib/nav';
+import { getChristmas } from '@/lib/christmas';
 import { Logo } from '@/components/ui/Logo';
 import { IconUser } from '@/components/ui/Icons';
 import { CartLink } from './CartLink';
 import { MobileNav } from './MobileNav';
 import { NavMenu } from './NavMenu';
 import { SearchTrigger } from './SearchTrigger';
+import { XmasBar } from './xmas/XmasBar';
 
 export async function Header() {
-  const [settings, cartCount, session, nav, giveaway] = await Promise.all([
+  const [settings, cartCount, session, nav, giveaway, christmas] = await Promise.all([
     getSettings(),
     getCartCount(),
     getSession(),
     getNav(),
     getGiveaway(),
+    getChristmas(),
   ]);
 
   // El umbral de envío gratis se edita en Ajustes; el banner lo toma de ahí
@@ -43,7 +46,10 @@ export async function Header() {
           </span>
         </Link>
       ) : null}
-      {settings.announcementActive && announcement ? (
+      {/* En Navidad la barra de campaña reemplaza a la de siempre. */}
+      {christmas ? (
+        <XmasBar campaign={christmas} />
+      ) : settings.announcementActive && announcement ? (
         <div className="relative overflow-hidden border-b border-line-soft bg-ink-900">
           <p className="container flex min-h-8 items-center justify-center py-1.5 text-center font-display text-[10.5px] font-medium uppercase tracking-widest text-chalk-dim">
             {announcement}
