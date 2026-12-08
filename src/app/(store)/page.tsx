@@ -15,9 +15,6 @@ import { TrustBar } from '@/components/store/home/TrustBar';
 import { BestSellers, HomeHeading, ReviewsStrip } from '@/components/store/home/HomeExtras';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconArrow } from '@/components/ui/Icons';
-import { getChristmas } from '@/lib/christmas';
-import { XmasHero } from '@/components/store/xmas/XmasHero';
-import { XmasGifts } from '@/components/store/xmas/XmasGifts';
 
 // Se arma al servir la página: el hreflang hacia taupoc.lat depende de la
 // configuración del servidor, no del momento de compilar.
@@ -37,11 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [settings, blocks, comparacion, christmas] = await Promise.all([
+  const [settings, blocks, comparacion] = await Promise.all([
     getSettings(),
     getHomeBlocks(),
     getLineComparison(),
-    getChristmas(),
   ]);
 
   // Google arma el nombre del sitio en los resultados a partir de la portada.
@@ -94,13 +90,6 @@ export default async function HomePage() {
       <h1 className="sr-only">
         TAUPOC Chile — trajes de competición homologados por World Aquatics
       </h1>
-
-      {christmas ? (
-        <>
-          <XmasHero campaign={christmas} />
-          <XmasGifts />
-        </>
-      ) : null}
 
       {blocks.length > 0 ? (
         <>

@@ -15,7 +15,10 @@ import { getChristmas } from '@/lib/christmas';
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [settings, roulette, christmas] = await Promise.all([getSettings(), getRoulette(), getChristmas()]);
-  const deal = settings.dealPopupEnabled ? await getTopSizeDeal().catch(() => null) : null;
+  // En Navidad la rebaja es pareja: el popup mostraría una talla cualquiera
+  // como si fuera una oferta aparte.
+  const deal =
+    settings.dealPopupEnabled && !christmas ? await getTopSizeDeal().catch(() => null) : null;
   return (
     <MetaPixel pixelId={settings.metaPixelId}>
       <StorePrefs

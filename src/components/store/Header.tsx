@@ -14,6 +14,7 @@ import { MobileNav } from './MobileNav';
 import { NavMenu } from './NavMenu';
 import { SearchTrigger } from './SearchTrigger';
 import { XmasBar } from './xmas/XmasBar';
+import { XmasLights } from './xmas/XmasLights';
 
 export async function Header() {
   const [settings, cartCount, session, nav, giveaway, christmas] = await Promise.all([
@@ -82,6 +83,7 @@ export async function Header() {
             <CartLink initial={cartCount} />
           </div>
         </div>
+        {christmas ? <XmasLights /> : null}
       </header>
     </>
   );

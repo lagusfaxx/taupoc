@@ -204,39 +204,9 @@
   }
 }
 
-@layer components {
-  /* Navidad: cinta de bastón de caramelo para bordes de la campaña. */
-  .xmas-ribbon {
-    background-image: repeating-linear-gradient(
-      -45deg,
-      #c8102e 0 10px,
-      #f4f6f8 10px 20px,
-      #0f6b43 20px 30px,
-      #f4f6f8 30px 40px
-    );
-  }
-
-  /* Fondo del banner: noche con un resplandor rojo y uno verde. */
-  .xmas-night {
-    background:
-      radial-gradient(60% 80% at 85% 20%, rgba(200, 16, 46, 0.38), transparent 70%),
-      radial-gradient(55% 70% at 10% 90%, rgba(15, 107, 67, 0.42), transparent 70%),
-      radial-gradient(30% 40% at 50% 0%, rgba(233, 196, 106, 0.14), transparent 70%),
-      #07090b;
-  }
-
-  .xmas-gold-text {
-    background: linear-gradient(100deg, #e9c46a 0%, #fff1c9 45%, #e9c46a 70%, #c99a3a 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .animate-snowfall,
-  .animate-twinkle,
-  .animate-swing {
+  .animate-twinkle {
     animation: none !important;
   }
 }

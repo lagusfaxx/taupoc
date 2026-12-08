@@ -376,38 +376,24 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
             content: (
               <Card
                 title="Temporada navideña"
-                description="Barra de campaña con cupón y cuenta regresiva, portada navideña con guía de regalos y nieve sobre la tienda. Al apagarla, todo vuelve a como estaba."
+                description="Viste la tienda de Navidad sin cambiar su diseño: barra roja, luces bajo el menú y nieve suave. Al apagarla, todo vuelve a como estaba."
               >
                 <div className="space-y-4">
                   <Checkbox
                     name="christmasEnabled"
                     defaultChecked={settings.christmasEnabled}
                     label="Encender la estética de Navidad en taupoc.cl"
-                    help="Mientras esté encendida, la barra de campaña reemplaza a la barra de anuncio y la portada navideña va sobre los bloques del inicio."
+                    help="Mientras esté encendida, la barra navideña reemplaza a la barra de anuncio. Los banners del inicio no se tocan: súbelos en Inicio si quieres unos de temporada."
                   />
                   <Input
-                    label="Titular del banner"
-                    name="christmasHeadline"
-                    maxLength={80}
-                    defaultValue={settings.christmasHeadline}
-                  />
-                  <Textarea
-                    label="Bajada del banner"
-                    name="christmasSubtitle"
-                    rows={2}
-                    maxLength={220}
-                    defaultValue={settings.christmasSubtitle}
-                    help="Puedes usar {cupon} y {descuento}: se reemplazan por el código y el descuento del cupón."
+                    label="Texto de la barra"
+                    name="christmasBarText"
+                    maxLength={140}
+                    defaultValue={settings.christmasBarText}
+                    placeholder="Navidad TAUPOC · 10% off en toda la tienda"
+                    help="Va en la barra roja sobre el menú. El descuento se configura en los productos: este texto solo lo anuncia."
                   />
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Input
-                      label="Cupón de la campaña"
-                      hint="opcional"
-                      name="christmasCoupon"
-                      defaultValue={settings.christmasCoupon}
-                      placeholder="NAVIDAD15"
-                      help="Código de un cupón ya creado en Cupones. Solo se muestra mientras esté activo y vigente."
-                    />
                     <Input
                       label="Último día para recibir antes del 24"
                       hint="opcional"

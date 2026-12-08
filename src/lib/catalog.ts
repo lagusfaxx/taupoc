@@ -76,15 +76,22 @@ function conTallaDisponible(
  * tarjeta anuncia con su badge. Ante empate gana la talla más barata.
  */
 function mejorOferta(product: ProductWithCard, color: ProductWithCard['colors'][number]) {
-  let best: { percent: number; size: string; price: number; regular: number } | null = null;
+  let best: { percent: number; size: string; price: number; regular: number; all: boolean } | null = null;
+  // Si todas las tallas a la venta llevan el mismo descuento (una rebaja
+  // pareja, como la de temporada), la tarjeta lo muestra como precio del
+  // modelo y no como "Solo talla X".
+  // Se mira cada talla publicada, con o sin stock: una talla agotada sin
+  // descuento ya dice que la oferta no es pareja.
+  const porcentajes = new Set(color.variants.map((v) => variantPrice(v, product.basePrice).percent ?? 0));
   for (const v of color.variants) {
     if (disponibles(v) <= 0) continue;
     const p = variantPrice(v, product.basePrice);
     if (p.percent == null) continue;
     if (!best || p.percent > best.percent || (p.percent === best.percent && p.price < best.price)) {
-      best = { percent: p.percent, size: v.size, price: p.price, regular: p.regular };
+      best = { percent: p.percent, size: v.size, price: p.price, regular: p.regular, all: false };
     }
   }
+  if (best && porcentajes.size === 1) best.all = true;
   return best;
 }
 

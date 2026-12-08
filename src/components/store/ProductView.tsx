@@ -503,12 +503,23 @@ export function ProductView({
 
   const accent = color?.accentHex ?? '#00E0B8';
   const images = color?.images.length ? color.images : product.fallbackImages;
-  const price = variant?.price ?? product.basePrice;
-  const regularPrice = variant?.regularPrice ?? product.basePrice;
-  const enOferta = variant?.salePercent != null && price < regularPrice;
+  // Rebaja pareja: todas las tallas del color con el mismo descuento (como
+  // una rebaja de temporada). Entonces es el precio del modelo, no una oferta
+  // de tallas sueltas, y se muestra rebajado desde antes de elegir talla.
+  const variantes = color?.variants ?? [];
+  const pareja =
+    variantes.length > 0 &&
+    variantes[0].salePercent != null &&
+    variantes.every((v) => v.salePercent === variantes[0].salePercent);
+  const muestra =
+    !variant && pareja ? [...variantes].sort((a, b) => a.price - b.price)[0] : null;
+  const ofertaVista = variant ?? muestra;
+  const price = ofertaVista?.price ?? product.basePrice;
+  const regularPrice = ofertaVista?.regularPrice ?? product.basePrice;
+  const enOferta = ofertaVista?.salePercent != null && price < regularPrice;
   // Tallas en oferta del color a la vista con stock: si no se eligió talla, la
   // ficha las anuncia para llevar al cliente directo a ellas.
-  const tallasEnOferta = color?.variants.filter((v) => v.salePercent != null && v.available > 0) ?? [];
+  const tallasEnOferta = pareja ? [] : variantes.filter((v) => v.salePercent != null && v.available > 0);
   const { transferDiscount } = useStorePrefs();
   const transferPrice = transferDiscount > 0 ? Math.round(price * (1 - transferDiscount / 100)) : null;
 
@@ -640,20 +651,20 @@ export function ProductView({
             {enOferta ? (
               <>
                 <s className="text-[18px] text-chalk-faint">{formatCLP(regularPrice)}</s>
-                <SaleBadge percent={variant!.salePercent!} className="self-center" />
+                <SaleBadge percent={ofertaVista!.salePercent!} className="self-center" />
               </>
             ) : null}
           </span>
-          {enOferta && variant ? (
+          {enOferta && ofertaVista ? (
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-semibold text-signal-bad">
               <span className="lg:hidden">
-                <SaleBadge percent={variant.salePercent!} />
+                <SaleBadge percent={ofertaVista.salePercent!} />
               </span>
               <span>Ahorras {formatCLP(regularPrice - price)}</span>
-              {variant.saleEndsAt ? (
+              {ofertaVista.saleEndsAt ? (
                 <>
                   <span aria-hidden className="text-chalk-faint">·</span>
-                  <SaleCountdown endsAt={variant.saleEndsAt} />
+                  <SaleCountdown endsAt={ofertaVista.saleEndsAt} />
                 </>
               ) : null}
               <span className="w-full text-[11.5px] font-normal text-chalk-faint">
@@ -787,7 +798,7 @@ export function ProductView({
                     )}
                   >
                     {v.size}
-                    {!out && v.salePercent ? (
+                    {!out && v.salePercent && !pareja ? (
                       <span
                         className="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[2px] bg-signal-sale px-1 py-px font-display text-[8.5px] font-bold leading-none tracking-wide text-white"
                         aria-hidden
@@ -1002,7 +1013,7 @@ export function ProductView({
                 <p className="flex items-baseline gap-2 truncate font-display text-[17px] leading-none text-chalk">
                   <span className={cn(enOferta && 'text-signal-bad')}>{formatCLP(price)}</span>
                   {enOferta ? <s className="font-sans text-[12px] text-chalk-faint">{formatCLP(regularPrice)}</s> : null}
-                  {enOferta ? <SaleBadge percent={variant!.salePercent!} className="px-1.5 py-0.5" /> : null}
+                  {enOferta ? <SaleBadge percent={ofertaVista!.salePercent!} className="px-1.5 py-0.5" /> : null}
                 </p>
                 <p className="mt-1 truncate text-[12px] text-chalk-faint">
                   {variant

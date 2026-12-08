@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const HIDDEN_ON = ['/checkout', '/carrito', '/cuenta'];
-const FLAKES = 42;
+const FLAKES = 26;
 
 interface Flake {
   left: number;
@@ -30,15 +30,15 @@ export function Snowfall() {
     const n = window.innerWidth < 640 ? Math.round(FLAKES / 2) : FLAKES;
     setFlakes(
       Array.from({ length: n }, () => {
-        const size = 2 + Math.random() * 4;
+        const size = 1.5 + Math.random() * 2.5;
         return {
           left: Math.random() * 100,
           size,
-          duration: 9 + Math.random() * 12,
+          duration: 14 + Math.random() * 14,
           delay: -Math.random() * 20,
-          drift: (Math.random() - 0.5) * 120,
-          opacity: 0.35 + Math.random() * 0.5,
-          blur: size > 4.5,
+          drift: (Math.random() - 0.5) * 80,
+          opacity: 0.25 + Math.random() * 0.4,
+          blur: size > 3.4,
         };
       }),
     );

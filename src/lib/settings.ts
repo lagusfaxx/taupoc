@@ -103,14 +103,10 @@ export interface SiteSettings {
   cartRecoveryCoupon: string;
 
   // Temporada navideña
-  /** Enciende la estética de Navidad: barra, portada, regalos y nieve. */
+  /** Enciende la estética de Navidad: barra roja, luces bajo el menú y nieve. */
   christmasEnabled: boolean;
-  /** Titular del banner navideño de la portada. */
-  christmasHeadline: string;
-  /** Bajada del banner. {cupon} y {descuento} se reemplazan al mostrarlo. */
-  christmasSubtitle: string;
-  /** Cupón que promociona la campaña. Vacío: el banner no muestra cupón. */
-  christmasCoupon: string;
+  /** Texto de la barra navideña. */
+  christmasBarText: string;
   /**
    * Último día (AAAA-MM-DD, hora de Chile) para comprar y recibir antes del
    * 24. La barra cuenta los días que faltan; pasado ese día lo deja de decir.
@@ -168,9 +164,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   cartRecoveryCoupon: '',
 
   christmasEnabled: false,
-  christmasHeadline: 'Regala velocidad esta Navidad',
-  christmasSubtitle: 'Trajes homologados World Aquatics para la competencia del próximo año.',
-  christmasCoupon: '',
+  christmasBarText: 'Navidad TAUPOC · 10% off en toda la tienda',
   christmasShipBy: '',
   christmasSnow: true,
 };
