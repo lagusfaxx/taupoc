@@ -370,6 +370,49 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
               </Card>
             ),
           },
+          {
+            id: 'navidad',
+            label: 'Navidad',
+            content: (
+              <Card
+                title="Temporada navideña"
+                description="Viste la tienda de Navidad sin cambiar su diseño: barra roja, luces bajo el menú y nieve suave. Al apagarla, todo vuelve a como estaba."
+              >
+                <div className="space-y-4">
+                  <Checkbox
+                    name="christmasEnabled"
+                    defaultChecked={settings.christmasEnabled}
+                    label="Encender la estética de Navidad en taupoc.cl"
+                    help="Mientras esté encendida, la barra navideña reemplaza a la barra de anuncio. Los banners del inicio no se tocan: súbelos en Inicio si quieres unos de temporada."
+                  />
+                  <Input
+                    label="Texto de la barra"
+                    name="christmasBarText"
+                    maxLength={140}
+                    defaultValue={settings.christmasBarText}
+                    placeholder="Navidad TAUPOC · 10% off en toda la tienda"
+                    help="Va en la barra roja sobre el menú. El descuento se configura en los productos: este texto solo lo anuncia."
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Input
+                      label="Último día para recibir antes del 24"
+                      hint="opcional"
+                      name="christmasShipBy"
+                      type="date"
+                      defaultValue={settings.christmasShipBy}
+                      help="La barra cuenta los días que faltan. Pasada la fecha deja de decirlo."
+                    />
+                  </div>
+                  <Checkbox
+                    name="christmasSnow"
+                    defaultChecked={settings.christmasSnow}
+                    label="Nieve cayendo sobre la tienda"
+                    help="Liviana y sin bloquear clics. No sale en carrito, checkout ni cuenta, ni a quien tiene activado reducir movimiento."
+                  />
+                </div>
+              </Card>
+            ),
+          },
         ]}
       />
 

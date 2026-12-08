@@ -101,6 +101,19 @@ export interface SiteSettings {
   cartRecoverySecondHours: number;
   /** Cupón que se ofrece solo en el segundo recordatorio. Vacío: sin cupón. */
   cartRecoveryCoupon: string;
+
+  // Temporada navideña
+  /** Enciende la estética de Navidad: barra roja, luces bajo el menú y nieve. */
+  christmasEnabled: boolean;
+  /** Texto de la barra navideña. */
+  christmasBarText: string;
+  /**
+   * Último día (AAAA-MM-DD, hora de Chile) para comprar y recibir antes del
+   * 24. La barra cuenta los días que faltan; pasado ese día lo deja de decir.
+   */
+  christmasShipBy: string;
+  /** Nieve cayendo sobre la tienda. Se apaga sola con movimiento reducido. */
+  christmasSnow: boolean;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -149,6 +162,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   cartRecoveryFirstHours: 1,
   cartRecoverySecondHours: 24,
   cartRecoveryCoupon: '',
+
+  christmasEnabled: false,
+  christmasBarText: 'Navidad TAUPOC · 10% off en toda la tienda',
+  christmasShipBy: '',
+  christmasSnow: true,
 };
 
 const SETTINGS_KEY = 'site';

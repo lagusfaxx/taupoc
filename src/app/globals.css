@@ -203,3 +203,10 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-snowfall,
+  .animate-twinkle {
+    animation: none !important;
+  }
+}

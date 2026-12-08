@@ -22,8 +22,11 @@ export interface ProductCardColor {
   sizes?: string[];
   /** Tiene tallas publicadas: sin stock, se puede vender a pedido. */
   orderable?: boolean;
-  /** Mejor oferta por talla del color con stock, o null. */
-  sale?: { percent: number; size: string; price: number; regular: number } | null;
+  /**
+   * Mejor oferta por talla del color con stock, o null. `all`: todas las
+   * tallas a la venta tienen el mismo descuento.
+   */
+  sale?: { percent: number; size: string; price: number; regular: number; all?: boolean } | null;
   /** Tallas con stock bajo el umbral de urgencia. */
   scarceSizes?: string[];
 }
@@ -96,8 +99,6 @@ export function ProductCard({
   // filete de acento fijo.
   const elite = (product.tier ?? 0) > 1;
 
-  const transferPrice =
-    transferDiscount > 0 ? Math.round(product.basePrice * (1 - transferDiscount / 100)) : null;
 
   // Tallas del color a la vista; en una tarjeta de modelo, las del color activo.
   const sizeList = active?.sizes ?? [];
@@ -107,6 +108,12 @@ export function ProductCard({
   // de esa talla bajo el precio normal.
   const sale = !unavailable ? (active?.sale ?? null) : null;
   const scarceSizes = !unavailable && !lastUnits ? (active?.scarceSizes ?? []) : [];
+  // Con la rebaja pareja en todas las tallas, ese es el precio del modelo.
+  const rebajaPareja = sale?.all ? sale : null;
+  const precio = rebajaPareja ? rebajaPareja.price : product.basePrice;
+
+  // La transferencia se descuenta sobre lo que se cobra, oferta incluida.
+  const transferPrice = transferDiscount > 0 ? Math.round(precio * (1 - transferDiscount / 100)) : null;
 
   return (
     <article className="group flex flex-col" style={{ ['--accent' as string]: product.accentHex }}>
@@ -212,8 +219,13 @@ export function ProductCard({
 
         {/* El precio va pegado al nombre y grande: es lo segundo que se busca. */}
         <div className="mt-1.5">
-          <Price amount={product.basePrice} size="sm" className="text-[19px] leading-tight lg:text-[20px]" />
-          {sale ? (
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <Price amount={precio} size="sm" className="text-[19px] leading-tight lg:text-[20px]" />
+            {rebajaPareja ? (
+              <s className="text-[13px] text-chalk-faint">{formatCLP(rebajaPareja.regular)}</s>
+            ) : null}
+          </span>
+          {sale && !rebajaPareja ? (
             <p className="mt-0.5 text-[12.5px] font-semibold leading-snug text-signal-bad">
               Solo talla {sale.size}: {formatCLP(sale.price)}{' '}
               <s className="font-normal text-chalk-faint">{formatCLP(sale.regular)}</s>

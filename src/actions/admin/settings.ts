@@ -53,6 +53,15 @@ const schema = z.object({
   cartRecoverySecondHours: z.string().optional(),
   cartRecoveryCoupon: z.string().max(40).optional(),
 
+  christmasEnabled: z.string().optional(),
+  christmasBarText: z.string().max(140).optional(),
+  christmasShipBy: z
+    .string()
+    .trim()
+    .regex(/^(\d{4}-\d{2}-\d{2})?$/, 'La fecha límite de despacho debe ser AAAA-MM-DD.')
+    .optional(),
+  christmasSnow: z.string().optional(),
+
 });
 
 export async function updateSettings(
@@ -129,6 +138,11 @@ export async function updateSettings(
     cartRecoveryFirstHours,
     cartRecoverySecondHours,
     cartRecoveryCoupon,
+
+    christmasEnabled: d.christmasEnabled === 'on',
+    christmasBarText: d.christmasBarText?.trim() ?? '',
+    christmasShipBy: d.christmasShipBy?.trim() ?? '',
+    christmasSnow: d.christmasSnow === 'on',
   });
 
   revalidatePath('/', 'layout');
