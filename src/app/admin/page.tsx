@@ -179,7 +179,7 @@ export default async function AdminDashboard() {
             showDelta={false}
             hint={
               carts.count > 0
-                ? `${formatCLP(carts.value)} sin comprar · ${carts.reachable} con cuenta para contactar`
+                ? `${formatCLP(carts.value)} sin comprar · ${carts.reachable} con correo · ${carts.recovered} recuperados`
                 : 'Ninguno en los últimos 30 días'
             }
           />

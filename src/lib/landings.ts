@@ -95,6 +95,20 @@ export const LANDINGS = {
         ],
       },
       {
+        title: 'Tech suit, traje técnico, malla de competición: otros nombres',
+        paragraphs: [
+          'Según el país y el club, el mismo traje se llama de muchas formas. En todos los casos se habla de ' +
+            'un traje de compresión homologado para competir:',
+        ],
+        bullets: [
+          'Tech suit o traje técnico de natación, como le dicen entrenadores y nadadores federados.',
+          'Traje de compresión o traje de carrera.',
+          'Bañador de competición (España) o malla de competición (Argentina y Uruguay).',
+          'Enterizo de competencia, knee o "traje largo" para el de mujer; jammer o "short de competencia" ' +
+            'para el de hombre.',
+        ],
+      },
+      {
         title: 'Cómo elegir la talla de un fast skin',
         paragraphs: [
           'Mide cintura y cadera y búscalas en la guía de tallas: la talla de la tabla es la que compras. ' +
@@ -139,6 +153,9 @@ export const LANDINGS = {
       '/traje-de-bano-de-competencia-mujer',
       '/trajes-de-competencia-juveniles',
       '/como-ponerse-un-traje-de-competencia',
+      '/trajes-homologados-world-aquatics',
+      '/precio-traje-de-competencia',
+      '/como-cuidar-un-traje-de-competencia',
     ],
   },
 
@@ -227,6 +244,10 @@ export const LANDINGS = {
       '/traje-de-bano-de-competencia-hombre',
       '/trajes-de-competencia-juveniles',
       '/como-ponerse-un-traje-de-competencia',
+      '/trajes-homologados-world-aquatics',
+      '/precio-traje-de-competencia',
+      '/trajes-de-competencia-santiago',
+      '/gorro-de-natacion-de-competencia',
     ],
   },
 
@@ -303,6 +324,8 @@ export const LANDINGS = {
       '/traje-de-bano-de-competencia-hombre',
       '/trajes-de-competencia-juveniles',
       '/como-ponerse-un-traje-de-competencia',
+      '/traje-de-competencia-natacion-master',
+      '/precio-traje-de-competencia',
     ],
   },
 
@@ -369,6 +392,8 @@ export const LANDINGS = {
       '/traje-de-bano-de-competencia-mujer',
       '/trajes-de-competencia-juveniles',
       '/como-ponerse-un-traje-de-competencia',
+      '/traje-de-competencia-natacion-master',
+      '/precio-traje-de-competencia',
     ],
   },
 
@@ -442,6 +467,8 @@ export const LANDINGS = {
       '/traje-de-bano-de-competencia-hombre',
       '/trajes-de-bano-de-competencia',
       '/clubes',
+      '/trajes-homologados-world-aquatics',
+      '/como-cuidar-un-traje-de-competencia',
     ],
   },
 
@@ -517,6 +544,446 @@ export const LANDINGS = {
       '/trajes-de-bano-de-competencia',
       '/traje-de-bano-de-competencia-mujer',
       '/traje-de-bano-de-competencia-hombre',
+      '/como-cuidar-un-traje-de-competencia',
+      '/traje-de-competencia-natacion-master',
+    ],
+  },
+  // "Traje homologado FINA" sigue siendo la búsqueda más común: la federación
+  // se llama World Aquatics desde diciembre de 2022, pero nadie lo busca así.
+  homologados: {
+    path: '/trajes-homologados-world-aquatics',
+    title: 'Trajes homologados FINA / World Aquatics',
+    description:
+      'Qué es un traje homologado FINA / World Aquatics y cómo verificar su código en la lista de aprobados. ' +
+      'Jammers y knee suits aprobados en Chile.',
+    eyebrow: 'Homologación',
+    h1: 'Trajes homologados World Aquatics (ex FINA)',
+    intro:
+      'Para competir en un torneo federado el traje tiene que estar en la lista de trajes aprobados de World ' +
+      'Aquatics, la federación internacional que hasta 2022 se llamaba FINA. Por eso muchos todavía lo buscan ' +
+      'como "traje homologado FINA" o "FINA approved". Todos los trajes de competencia que vendemos están ' +
+      'aprobados y su código está publicado en la ficha.',
+    productsTitle: 'Trajes aprobados con stock en Chile',
+    sections: [
+      {
+        title: 'FINA o World Aquatics: es lo mismo',
+        paragraphs: [
+          'En diciembre de 2022 la FINA cambió su nombre a World Aquatics. El reglamento de trajes de baño y la ' +
+            'lista de modelos aprobados siguieron igual. Un traje con la etiqueta "FINA Approved" o "World ' +
+            'Aquatics Approved" está homologado mientras su código siga en la lista vigente.',
+        ],
+      },
+      {
+        title: 'Qué exige el reglamento',
+        paragraphs: ['Desde 2010 las reglas de trajes para competencias en piscina son estas:'],
+        bullets: [
+          'Hombre: del ombligo hasta la rodilla como máximo. Es el jammer.',
+          'Mujer: sin cubrir cuello ni hombros y sin pasar de la rodilla. Es el knee suit.',
+          'Solo tejido textil: los trajes de poliuretano o neopreno de piscina quedaron prohibidos.',
+          'Sin cierres ni piezas que ayuden a flotar.',
+          'Una sola pieza por nadador, sin capas superpuestas.',
+        ],
+      },
+      {
+        title: 'Cómo verificar si un traje está homologado',
+        paragraphs: [
+          'Cada modelo aprobado tiene un código único que aparece en la etiqueta del traje y en la lista pública ' +
+            'de World Aquatics. Busca ese código en la lista: si aparece con la marca y el modelo correctos, el ' +
+            'traje es válido para competir.',
+          'En nuestras fichas el código está a la vista: el R-SKIN Jammer es TA146514 y el R-SKIN Knee Suit es ' +
+            'TA224135. Desconfía de un traje "de competencia" que no muestre su código: puede ser una réplica o un ' +
+            'traje de entrenamiento con apariencia técnica.',
+        ],
+      },
+      {
+        title: 'Qué pasa si compites con un traje no aprobado',
+        paragraphs: [
+          'El juez árbitro puede revisar los trajes antes de la partida. Con un traje que no está en la lista el ' +
+            'nadador no larga o su marca no se valida. En torneos escolares, máster o infantiles las bases pueden ' +
+            'tener reglas propias: revísalas antes de comprar.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: '¿Qué significa que un traje esté homologado FINA?',
+        a:
+          'Que el modelo fue aprobado por World Aquatics (ex FINA) y aparece en su lista pública de trajes. Solo ' +
+          'esos trajes se pueden usar en competencias que siguen su reglamento.',
+      },
+      {
+        q: '¿Dónde veo el código de homologación de mi traje?',
+        a:
+          'En la etiqueta del traje, junto al logo de aprobación. En nuestra tienda también está en la ficha de ' +
+          'cada modelo.',
+      },
+      {
+        q: '¿Un traje homologado sirve para cualquier torneo en Chile?',
+        a:
+          'Sirve para las competencias que siguen el reglamento de World Aquatics, que son la gran mayoría. Si el ' +
+          'torneo tiene bases propias, por ejemplo categorías infantiles, revisa qué permiten.',
+      },
+      {
+        q: '¿El gorro también tiene que estar homologado?',
+        a:
+          'No. La homologación aplica al traje de baño. El gorro y los lentes son libres, salvo publicidad o ' +
+          'diseños que las bases del torneo restrinjan.',
+      },
+    ],
+    related: [
+      '/trajes-de-bano-de-competencia',
+      '/fast-skin',
+      '/traje-de-bano-de-competencia-mujer',
+      '/traje-de-bano-de-competencia-hombre',
+      '/precio-traje-de-competencia',
+    ],
+  },
+
+  precio: {
+    path: '/precio-traje-de-competencia',
+    title: 'Precio de traje de competencia y fast skin',
+    description:
+      'Cuánto cuesta un traje de competencia en Chile, qué explica el precio y cómo pagarlo en cuotas. ' +
+      'Jammers y knee suits homologados con stock.',
+    eyebrow: 'Precios',
+    h1: 'Precio de un traje de competencia en Chile',
+    intro:
+      'Un traje de competencia homologado cuesta bastante más que uno de entrenamiento, y con razón: es una ' +
+      'prenda técnica de compresión hecha para pocas carreras importantes. Acá tienes los precios actuales de ' +
+      'nuestros jammers y knee suits, qué hay detrás de ese valor y cómo sacarle el máximo.',
+    productsTitle: 'Precios actuales',
+    priceNote: 'Precio en pesos chilenos, IVA incluido · Hasta en cuotas con Mercado Pago',
+    sections: [
+      {
+        title: 'Qué explica el precio de un fast skin',
+        paragraphs: ['Tres cosas hacen la diferencia con un traje común:'],
+        bullets: [
+          'Tejido técnico de baja absorción de agua y alta compresión, que mantiene su forma mojado.',
+          'Construcción termosellada: costuras pegadas en vez de cosidas, que no rozan ni dejan entrar agua.',
+          'Homologación de World Aquatics: el modelo pasa por pruebas y queda en la lista de trajes aprobados.',
+        ],
+      },
+      {
+        title: 'Jammer o knee suit: por qué cuestan distinto',
+        paragraphs: [
+          'El knee suit de mujer cubre el torso y las piernas, lleva más tejido, más paneles y tirantes, así que ' +
+            'siempre cuesta más que el jammer de hombre, que va de la cintura a la rodilla.',
+        ],
+      },
+      {
+        title: 'Precio por carrera',
+        paragraphs: [
+          'Bien cuidado, un traje de competencia rinde entre 25 y 30 carreras. Si lo usas solo en los torneos ' +
+            'importantes, te dura una temporada completa o más. Usarlo para entrenar es la forma más rápida de ' +
+            'perder lo que pagaste.',
+        ],
+      },
+      {
+        title: 'Trajes de competencia baratos: qué revisar',
+        paragraphs: [
+          'Un traje muy por debajo del precio normal puede ser una réplica, un modelo de entrenamiento o uno ' +
+            'que no está homologado. Antes de comprar revisa que tenga código de aprobación de World Aquatics y ' +
+            'que el vendedor pueda cambiarte la talla si no te queda.',
+          'Para pagar menos sin arriesgar: atento a las ofertas por talla de la tienda, a los cupones de ' +
+            'temporada y a la compra por equipo si eres de un club.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuánto cuesta un traje de competencia en Chile?',
+        a:
+          'Los precios actuales de cada modelo están arriba, con IVA incluido. El knee suit de mujer cuesta más ' +
+          'que el jammer de hombre porque lleva más tejido y construcción.',
+      },
+      {
+        q: '¿Se puede pagar en cuotas?',
+        a:
+          'Sí. Con Mercado Pago puedes pagar con crédito en cuotas, débito o saldo. También aceptamos ' +
+          'transferencia cuando está habilitada en el checkout.',
+      },
+      {
+        q: '¿Tienen descuento para clubes o equipos?',
+        a: 'Sí. Para compras por equipo cotiza desde la página de clubes y te preparamos un precio por volumen.',
+      },
+      {
+        q: '¿El despacho tiene costo?',
+        a:
+          'Depende de la región y del monto: sobre cierto monto el envío es gratis. En Santiago puedes retirar ' +
+          'sin costo en Providencia o recibirlo en el torneo.',
+      },
+    ],
+    related: [
+      '/fast-skin',
+      '/trajes-homologados-world-aquatics',
+      '/clubes',
+      '/como-cuidar-un-traje-de-competencia',
+      '/guia-de-tallas',
+    ],
+  },
+
+  master: {
+    path: '/traje-de-competencia-natacion-master',
+    title: 'Traje de competencia para natación máster',
+    description:
+      'Trajes de competencia homologados para nadadores máster: jammer y knee suit en tallas adultas, cómo ' +
+      'elegir talla y ponérselo sin romperlo. Stock en Chile.',
+    eyebrow: 'Natación máster',
+    h1: 'Trajes de competencia para natación máster',
+    intro:
+      'La natación máster en Chile crece cada temporada, y con ella los nadadores adultos que vuelven a ' +
+      'competir. Un traje de competencia homologado se nota también a los 40 o a los 60: mejor posición en el ' +
+      'agua y menos arrastre en las pruebas que entrenaste todo el año.',
+    productsTitle: 'Trajes para nadadores máster',
+    sections: [
+      {
+        title: '¿Vale la pena un fast skin en máster?',
+        paragraphs: [
+          'Sí, sobre todo en los torneos que marcan tu temporada. La compresión sostiene la cadera alta y ordena ' +
+            'el cuerpo en la brazada, algo que en nadadores adultos, con menos horas de agua, ayuda todavía más.',
+          'En los campeonatos máster que siguen el reglamento de World Aquatics también se exige traje ' +
+            'aprobado. Revisa las bases de cada torneo.',
+        ],
+      },
+      {
+        title: 'Elegir la talla con cuerpo adulto',
+        paragraphs: [
+          'Usa la tabla con tus medidas de cintura, cadera y estatura, no con tu talla de ropa. Si quedas entre ' +
+            'dos tallas y buscas comodidad para pruebas largas, escríbenos: te ayudamos a decidir.',
+        ],
+        bullets: [
+          'Tallas adultas del 26 al 36.',
+          'El traje queda ajustado aunque sea tu talla: es la compresión trabajando.',
+          'Pruébatelo en seco y sin apuro, con las uñas cortas.',
+        ],
+      },
+      {
+        title: 'Ponérselo con menos flexibilidad',
+        paragraphs: [
+          'Siéntate, sube el tejido de a poco con las palmas abiertas y nunca tires de los bordes. Reserva 15 ' +
+            'minutos antes de la prueba. En el knee suit, pide ayuda para subir los tirantes al final.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: '¿Hay trajes de competencia en tallas grandes?',
+        a: 'Sí, el jammer y el knee suit llegan hasta la talla 36. Revisa la guía de tallas con tus medidas.',
+      },
+      {
+        q: '¿Puedo competir en máster con un traje de entrenamiento?',
+        a:
+          'Sí, un traje de entrenamiento siempre está permitido. Lo que se restringe es el traje técnico no ' +
+          'aprobado. El de competencia te da ventaja en las pruebas que más te importan.',
+      },
+      {
+        q: '¿Cuánto me va a durar si compito pocas veces al año?',
+        a:
+          'Un traje bien cuidado rinde entre 25 y 30 carreras. Con pocos torneos al año, te dura varias ' +
+          'temporadas si lo enjuagas en agua fría y lo secas a la sombra.',
+      },
+    ],
+    related: [
+      '/fast-skin',
+      '/como-ponerse-un-traje-de-competencia',
+      '/guia-de-tallas',
+      '/traje-de-bano-de-competencia-mujer',
+      '/traje-de-bano-de-competencia-hombre',
+    ],
+  },
+
+  cuidado: {
+    path: '/como-cuidar-un-traje-de-competencia',
+    title: 'Cómo lavar y cuidar un traje de competencia',
+    description:
+      'Cómo lavar, secar y guardar un traje de baño de competencia para que dure 25 a 30 carreras. Lo que lo ' +
+      'daña: cloro, agua caliente, sol y uso en entrenamiento.',
+    eyebrow: 'Cuidado',
+    h1: 'Cómo cuidar un traje de competencia',
+    intro:
+      'Un fast skin no se gasta por las carreras sino por cómo se trata entre una y otra. Con estos cuidados ' +
+      'un traje de competencia rinde entre 25 y 30 carreras sin perder compresión.',
+    productsTitle: 'Trajes de competencia',
+    parent: { name: 'Trajes de competencia', href: '/trajes-de-bano-de-competencia' },
+    sections: [
+      {
+        title: 'Después de cada carrera',
+        paragraphs: ['Cinco minutos al salir de la piscina hacen la diferencia:'],
+        bullets: [
+          'Enjuágalo en agua fría y sin jabón, apenas te lo saques.',
+          'No lo estrujes ni lo retuerzas: presiónalo suave con una toalla.',
+          'Sécalo extendido, a la sombra, lejos de estufas y del sol directo.',
+          'Guárdalo seco, sin doblar los paneles, en una bolsa que respire.',
+        ],
+      },
+      {
+        title: 'Lo que lo daña',
+        paragraphs: [
+          'El cloro, el agua caliente y el sol rompen las fibras elásticas. Por eso no se lava en lavadora, no se ' +
+            'usa en la ducha caliente ni en el jacuzzi, y no se usa para entrenar.',
+          'Las uñas y los anillos son la otra causa de daño: un rasguño al ponérselo puede abrir el tejido.',
+        ],
+      },
+      {
+        title: 'Cuándo cambiarlo',
+        paragraphs: [
+          'Cuando el tejido se ve brillante o translúcido, cuando deja de comprimir igual o cuando se abre una ' +
+            'costura termosellada. Ahí ya no rinde como traje de competencia y pasa a ser uno de entrenamiento.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: '¿Cuánto dura un traje de competencia?',
+        a: 'Entre 25 y 30 carreras con buen cuidado. Usado para entrenar, mucho menos.',
+      },
+      {
+        q: '¿Se puede lavar en lavadora?',
+        a: 'No. Solo enjuague a mano en agua fría, sin jabón ni detergente.',
+      },
+      {
+        q: '¿Puedo usarlo en la mañana y en la tarde del mismo torneo?',
+        a: 'Sí. Enjuágalo entre jornadas y déjalo secar a la sombra, extendido.',
+      },
+      {
+        q: '¿Qué hago si se rompe la primera vez que lo uso?',
+        a:
+          'Escríbenos con fotos. Revisamos si es una falla de fabricación y, si corresponde, lo cambiamos según ' +
+          'nuestra política de cambios.',
+      },
+    ],
+    related: [
+      '/como-ponerse-un-traje-de-competencia',
+      '/fast-skin',
+      '/precio-traje-de-competencia',
+      '/guia-de-tallas',
+    ],
+  },
+
+  santiago: {
+    path: '/trajes-de-competencia-santiago',
+    title: 'Trajes de competencia en Santiago',
+    description:
+      'Traje de baño de competencia en Santiago: retiro sin costo en Providencia o entrega en el torneo. ' +
+      'Despacho a todo Chile.',
+    eyebrow: 'Santiago',
+    h1: 'Trajes de competencia en Santiago',
+    intro:
+      'Si nadas en Santiago no tienes que esperar un despacho: compra online y retira sin costo en nuestra ' +
+      'oficina de Providencia, o pide que te lo entreguemos en el stand del próximo torneo. Para regiones ' +
+      'despachamos a todo Chile.',
+    productsTitle: 'Disponibles para retiro en Santiago',
+    priceNote: 'Retiro sin costo en Providencia · Despacho a todo Chile',
+    sections: [
+      {
+        title: 'Cómo retirar en Santiago',
+        paragraphs: [
+          'Elige el retiro en el checkout y paga online. Te contactamos para confirmar el horario y pasas a ' +
+            'buscarlo a nuestra oficina de Providencia, sin costo.',
+        ],
+      },
+      {
+        title: 'Entrega en el torneo',
+        paragraphs: [
+          'En los torneos donde tenemos stand puedes elegir recibir tu traje ahí. Es la opción para el que ' +
+            'necesita el traje para competir esa misma semana. Elige la opción en el checkout y coordinamos.',
+        ],
+      },
+      {
+        title: 'Asesoría de talla antes de comprar',
+        paragraphs: [
+          'Escríbenos por WhatsApp con tus medidas y te confirmamos la talla antes de pagar. Si igual no te ' +
+            'queda, puedes cambiarla.',
+        ],
+      },
+      {
+        title: 'Despacho a regiones',
+        paragraphs: [
+          'Enviamos a todo Chile con Chilexpress, Starken y Correos de Chile: Valparaíso, Viña del Mar, ' +
+            'Concepción, La Serena, Antofagasta, Temuco, Puerto Montt y el resto del país. Los plazos se ven ' +
+            'en la página de envíos.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: '¿Tienen tienda física en Santiago?',
+        a:
+          'Vendemos online con retiro sin costo en nuestra oficina de Providencia. Compras en la web, te ' +
+          'contactamos para confirmar el horario y pasas a buscarlo.',
+      },
+      {
+        q: '¿Puedo probarme el traje antes de comprarlo?',
+        a:
+          'Te ayudamos a elegir la talla con tus medidas antes de pagar, y si no te queda puedes cambiarla. ' +
+          'Revisa las condiciones en cambios y devoluciones.',
+      },
+      {
+        q: '¿Cuánto se demora en llegar a regiones?',
+        a: 'Depende de la región y del courier. Los plazos de cada zona están en la página de envíos.',
+      },
+    ],
+    related: [
+      '/trajes-de-bano-de-competencia',
+      '/envios',
+      '/guia-de-tallas',
+      '/clubes',
+      '/precio-traje-de-competencia',
+    ],
+  },
+
+  gorro: {
+    path: '/gorro-de-natacion-de-competencia',
+    title: 'Gorro de natación de competencia',
+    description:
+      'Gorro de natación de competencia TAUPOC, de perfil domo y sin arrugas. Talla única, en blanco y negro. ' +
+      'Despacho a todo Chile.',
+    eyebrow: 'Gorros',
+    h1: 'Gorro de natación de competencia',
+    intro:
+      'El gorro es la parte del equipo que más se olvida y la primera que toca el agua en cada salida y cada ' +
+      'vuelta. Un gorro de competencia queda liso sobre la cabeza, sin arrugas que generen arrastre, y sujeta ' +
+      'los lentes en el clavado.',
+    gender: 'UNISEX',
+    productsTitle: 'Gorros de competencia',
+    priceNote: 'Talla única · Despacho a todo Chile',
+    sections: [
+      {
+        title: 'Gorro de entrenamiento o de competencia',
+        paragraphs: [
+          'El gorro de entrenamiento se busca resistente y cómodo. El de competencia busca forma: un perfil domo ' +
+            'que se ajusta liso a la cabeza, sin pliegues ni bordes que frenen.',
+        ],
+      },
+      {
+        title: 'Cómo ponerse el gorro de competencia',
+        paragraphs: ['Para que quede liso y no se salga en la salida:'],
+        bullets: [
+          'Moja el pelo o usa un gorro de tela debajo si tienes pelo largo.',
+          'Ábrelo con las dos manos y póntelo de adelante hacia atrás.',
+          'Muchos nadadores usan dos gorros: los lentes van entre ambos y no se mueven en el clavado.',
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: '¿El gorro tiene que estar homologado?',
+        a: 'No. La homologación de World Aquatics aplica al traje de baño, no al gorro ni a los lentes.',
+      },
+      {
+        q: '¿Qué talla es?',
+        a: 'Talla única para adultos y juveniles.',
+      },
+      {
+        q: '¿Cómo lo cuido?',
+        a: 'Enjuágalo en agua fría, sécalo a la sombra y guárdalo seco. Evita el sol directo y las superficies calientes.',
+      },
+    ],
+    related: [
+      '/trajes-de-bano-de-competencia',
+      '/fast-skin',
+      '/trajes-homologados-world-aquatics',
+      '/como-cuidar-un-traje-de-competencia',
     ],
   },
 } satisfies Record<string, Landing>;
@@ -529,6 +996,13 @@ export const LANDING_LINKS: Record<string, string> = {
   '/traje-de-bano-de-competencia-hombre': 'Traje de competencia hombre',
   '/trajes-de-competencia-juveniles': 'Trajes juveniles e infantiles',
   '/como-ponerse-un-traje-de-competencia': 'Cómo ponerse el traje',
+  '/trajes-homologados-world-aquatics': 'Trajes homologados World Aquatics (FINA)',
+  '/precio-traje-de-competencia': 'Precio de un traje de competencia',
+  '/traje-de-competencia-natacion-master': 'Trajes para natación máster',
+  '/como-cuidar-un-traje-de-competencia': 'Cómo cuidar el traje',
+  '/trajes-de-competencia-santiago': 'Trajes de competencia en Santiago',
+  '/gorro-de-natacion-de-competencia': 'Gorro de natación de competencia',
+  '/envios': 'Envíos y plazos',
   '/guia-de-tallas': 'Guía de tallas',
   '/clubes': 'Clubes y equipos',
 };

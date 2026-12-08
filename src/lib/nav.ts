@@ -39,6 +39,8 @@ export async function defaultNav(): Promise<NavItem[]> {
         { label: 'Mujer — Knee suits', href: '/traje-de-bano-de-competencia-mujer', note: 'Homologados World Aquatics' },
         { label: 'Fast skin', href: '/fast-skin', note: 'Qué es y modelos homologados' },
         { label: 'Niñas, niños y juveniles', href: '/trajes-de-competencia-juveniles', note: 'Tallas 20 a 24' },
+        { label: 'Natación máster', href: '/traje-de-competencia-natacion-master', note: 'Tallas adultas 26 a 36' },
+        { label: 'Gorros de competencia', href: '/gorro-de-natacion-de-competencia', note: 'Perfil domo, talla única' },
         ...lines
           .filter((l) => l.slug !== 'accesorios')
           .map((l) => ({

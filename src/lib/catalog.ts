@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import type { Gender, Prisma, ProductStatus } from '@prisma/client';
+import type { Gender, Prisma, ProductKind, ProductStatus } from '@prisma/client';
 import { prisma } from './db';
 import type { ProductCardData } from '@/components/store/ProductCard';
 import { isScarce, variantPrice } from './variant-price';
@@ -199,6 +199,8 @@ export function resumenDeNotas(reviews: { rating: number }[]): { average: number
 
 export interface CatalogFilters {
   gender?: Gender;
+  /** Solo trajes o solo accesorios. Sin valor, ambos. */
+  kind?: ProductKind;
   lineSlug?: string;
   categorySlug?: string;
   sizes?: string[];
@@ -244,6 +246,7 @@ export async function getCatalog(filters: CatalogFilters = {}) {
   const where: Prisma.ProductWhereInput = {
     status: { in: VISIBLE },
     ...(filters.gender ? { gender: filters.gender } : {}),
+    ...(filters.kind ? { kind: filters.kind } : {}),
     ...(filters.lineSlug ? { line: { slug: filters.lineSlug } } : {}),
     ...(filters.categorySlug ? { category: { slug: filters.categorySlug } } : {}),
     ...(filters.minPrice != null || filters.maxPrice != null

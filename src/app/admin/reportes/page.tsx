@@ -258,7 +258,7 @@ export default async function ReportsPage({
             title="Carritos abandonados"
             description={
               carts.count > 0
-                ? `${carts.count} carritos con ${formatCLP(carts.value)} sin comprar en los últimos 30 días · ${carts.reachable} son de clientes con cuenta`
+                ? `${carts.count} carritos con ${formatCLP(carts.value)} sin comprar en los últimos 30 días · ${carts.reachable} con correo · ${carts.reminded} recibieron recordatorio · ${carts.recovered} terminaron en pedido`
                 : 'Carritos con productos que no terminaron en compra'
             }
             padded={false}
@@ -268,6 +268,7 @@ export default async function ReportsPage({
                 <tr>
                   <Th>Cliente</Th>
                   <Th>Qué dejó</Th>
+                  <Th>Recordatorio</Th>
                   <Th>Última actividad</Th>
                   <Th align="right">Valor</Th>
                 </tr>
@@ -276,16 +277,34 @@ export default async function ReportsPage({
                 {carts.list.map((c) => (
                   <Tr key={c.cartId}>
                     <Td>
-                      {c.customer ? (
+                      {c.customer?.id ? (
                         <Link href={`/admin/clientes/${c.customer.id}`} className="text-chalk hover:underline">
                           {c.customer.name || c.customer.email}
                           <span className="block text-[11.5px] text-chalk-faint">{c.customer.email}</span>
                         </Link>
+                      ) : c.customer ? (
+                        <a href={`mailto:${c.customer.email}`} className="text-chalk hover:underline">
+                          {c.customer.name || c.customer.email}
+                          <span className="block text-[11.5px] text-chalk-faint">
+                            {c.customer.email}{c.emailSource ? ` · vía ${c.emailSource}` : ''}
+                          </span>
+                        </a>
                       ) : (
-                        <span className="text-chalk-faint">Visitante sin cuenta</span>
+                        <span className="text-chalk-faint">Visitante sin correo</span>
                       )}
                     </Td>
                     <Td className="max-w-[320px] truncate">{c.items}</Td>
+                    <Td className="text-chalk-faint">
+                      {!c.customer
+                        ? '—'
+                        : c.remindersSent === 0
+                          ? 'Pendiente'
+                          : c.remindersSent >= 99
+                            ? 'Dado de baja'
+                            : c.remindersSent >= 90
+                              ? 'Detenido'
+                              : `${c.remindersSent} enviado${c.remindersSent > 1 ? 's' : ''}`}
+                    </Td>
                     <Td>{formatDate(c.updatedAt)}</Td>
                     <Td align="right" className="tabular-nums text-chalk">{formatCLP(c.value)}</Td>
                   </Tr>

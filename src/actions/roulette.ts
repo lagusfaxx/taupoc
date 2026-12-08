@@ -11,6 +11,8 @@ import { activePrizes, pickPrize, rouletteVisible } from '@/lib/roulette';
 import { getRoulette } from '@/lib/roulette-store';
 import { formatCLP } from '@/lib/money';
 import { sendMail } from '@/lib/mail';
+import { readCartToken } from '@/lib/cart';
+import { attachEmailToCart } from '@/lib/cart-recovery';
 
 export interface SpinResult {
   ok: boolean;
@@ -53,6 +55,8 @@ export async function spinRoulette(formData: FormData): Promise<SpinResult> {
 
   const prizes = activePrizes(config, store);
   const email = parsed.data.email;
+  // Quien gira con productos en el carrito queda contactable para recordárselo.
+  await attachEmailToCart(await readCartToken(), { email, source: 'ruleta', storefront: store }).catch(() => false);
 
   const previous = await prisma.rouletteSpin.findUnique({ where: { email } });
   if (previous) {

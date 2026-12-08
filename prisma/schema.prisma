@@ -458,8 +458,35 @@ model Cart {
   updatedAt  DateTime   @updatedAt
   items      CartItem[]
 
+  /// Último movimiento del cliente (agregar, cambiar cantidad, cupón). No se
+  /// usa `updatedAt` porque los recordatorios también escriben en la fila.
+  activityAt      DateTime  @default(now())
+  /// Correo para recuperar el carrito, capturado antes de que haya pedido.
+  email           String?
+  firstName       String?
+  /// Dónde se dejó el correo: checkout, carrito, ruleta, newsletter.
+  emailSource     String?
+  emailCapturedAt DateTime?
+  /// "CL" (taupoc.cl) o "INTL" (taupoc.lat).
+  storefront      String    @default("CL")
+  /// Va en el enlace del correo. Distinto del token del cookie a propósito.
+  recoveryToken   String?   @unique
+  remindersSent   Int       @default(0)
+  lastReminderAt  DateTime?
+  /// Se creó un pedido desde este carrito después de un recordatorio.
+  recoveredAt     DateTime?
+  recoveredOrder  String?
+
   @@index([userId])
   @@index([updatedAt])
+  @@index([email])
+  @@index([activityAt])
+}
+
+/// Correos que pidieron no recibir más recordatorios de carrito.
+model MailOptOut {
+  email     String   @id
+  createdAt DateTime @default(now())
 }
 
 model CartItem {

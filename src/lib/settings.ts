@@ -89,6 +89,18 @@ export interface SiteSettings {
   notifyOrderEmail: boolean;
   notifyAdminNewOrder: boolean;
   notifyLowStock: boolean;
+
+  /**
+   * Recordatorios de carrito abandonado a quien dejó su correo (checkout,
+   * carrito, ruleta, newsletter o cuenta) y no terminó la compra.
+   */
+  cartRecoveryEnabled: boolean;
+  /** Horas sin actividad antes del primer recordatorio. */
+  cartRecoveryFirstHours: number;
+  /** Horas sin actividad antes del segundo. 0 lo desactiva. */
+  cartRecoverySecondHours: number;
+  /** Cupón que se ofrece solo en el segundo recordatorio. Vacío: sin cupón. */
+  cartRecoveryCoupon: string;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -132,6 +144,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   notifyOrderEmail: true,
   notifyAdminNewOrder: true,
   notifyLowStock: true,
+
+  cartRecoveryEnabled: true,
+  cartRecoveryFirstHours: 1,
+  cartRecoverySecondHours: 24,
+  cartRecoveryCoupon: '',
 };
 
 const SETTINGS_KEY = 'site';

@@ -50,6 +50,7 @@ interface MailOptions {
   html: string;
   text?: string;
   replyTo?: string;
+  headers?: MailHeaders;
 }
 
 async function sendWithResend(opts: MailOptions): Promise<void> {
@@ -66,6 +67,7 @@ async function sendWithResend(opts: MailOptions): Promise<void> {
       html: opts.html,
       ...(opts.text ? { text: opts.text } : {}),
       ...(opts.replyTo ? { reply_to: opts.replyTo } : {}),
+      ...(opts.headers ? { headers: opts.headers } : {}),
     }),
   });
 
@@ -93,6 +95,11 @@ export async function sendMail(opts: MailOptions) {
     console.error(`[mail:error:${transport}]`, error);
     return { skipped: true as const, error };
   }
+}
+
+/** Cabecera para que Gmail y Outlook muestren su propio botón "Anular suscripción". */
+export interface MailHeaders {
+  [name: string]: string;
 }
 
 // ── Plantillas ────────────────────────────────────────────────
@@ -173,7 +180,7 @@ function logoBlock(b: Brand): string {
   return `<div style="font-size:22px;font-weight:800;letter-spacing:.22em;color:${CHALK};">TAUPOC</div>`;
 }
 
-function layout(opts: { title: string; preheader: string; body: string; brand: Brand }): string {
+function layout(opts: { title: string; preheader: string; body: string; brand: Brand; footer?: string }): string {
   const { title, preheader, body, brand: b } = opts;
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -213,8 +220,8 @@ function layout(opts: { title: string; preheader: string; body: string; brand: B
       </table>
 
       <div style="max-width:560px;margin:16px auto 0;font-size:11px;line-height:1.6;color:#5A6470;text-align:center;">
-        Recibes este correo porque hiciste un pedido en
-        <a href="${b.siteUrl}" style="color:#5A6470;">taupoc.cl</a>.
+        ${opts.footer ?? `Recibes este correo porque hiciste un pedido en
+        <a href="${b.siteUrl}" style="color:#5A6470;">taupoc.cl</a>.`}
       </div>
 
     </td></tr>
@@ -749,6 +756,116 @@ export async function sendPasswordReset(email: string, resetUrl: string) {
  * una vez todas las filas del bloque de totales, que con un pedido simple
  * quedarían ocultas.
  */
+// ── Carrito abandonado ────────────────────────────────────────
+
+export interface CartReminderLine {
+  productName: string;
+  colorName: string;
+  size: string;
+  quantity: number;
+  lineTotal: number;
+  imageUrl: string | null;
+  /** Quedan pocas: se avisa sin inventar urgencia. */
+  lowStock: boolean;
+}
+
+export interface CartReminderData {
+  to: string;
+  firstName: string | null;
+  /** 1 o 2. */
+  step: number;
+  lines: CartReminderLine[];
+  subtotal: number;
+  recoverUrl: string;
+  unsubscribeUrl: string;
+  /** Recibe el POST de "Anular suscripción" de Gmail y Outlook. */
+  oneClickUrl?: string;
+  coupon: { code: string; label: string } | null;
+}
+
+function cartLinesBlock(b: Brand, lines: CartReminderLine[]): string {
+  const rows = lines
+    .map((l) => {
+      const img = l.imageUrl
+        ? `<img src="${esc(absolute(b.siteUrl, isMediaUrl(l.imageUrl) ? `${l.imageUrl}?w=160` : l.imageUrl))}" width="64" height="64" alt=""
+             style="display:block;width:64px;height:64px;object-fit:cover;border:1px solid ${LINE};background:${INK_800};">`
+        : `<div style="width:64px;height:64px;background:${INK_800};border:1px solid ${LINE};"></div>`;
+      return `<tr>
+        <td width="64" style="padding:12px 14px 12px 0;border-bottom:1px solid ${LINE_SOFT};vertical-align:top;">${img}</td>
+        <td style="padding:12px 0;border-bottom:1px solid ${LINE_SOFT};vertical-align:top;">
+          <div style="color:${CHALK};font-size:14px;font-weight:600;">${esc(l.productName)}</div>
+          <div style="color:${CHALK_FAINT};font-size:12.5px;margin-top:3px;">${esc(l.colorName)} · Talla ${esc(l.size)}${l.quantity > 1 ? ` · ×${l.quantity}` : ''}</div>
+          ${l.lowStock ? `<div style="color:${WARN};font-size:12px;margin-top:4px;">Quedan pocas unidades en esta talla</div>` : ''}
+        </td>
+        <td align="right" style="padding:12px 0 12px 12px;border-bottom:1px solid ${LINE_SOFT};vertical-align:top;color:${CHALK};font-size:14px;white-space:nowrap;">${formatCLP(l.lineTotal)}</td>
+      </tr>`;
+    })
+    .join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 8px;">${rows}</table>`;
+}
+
+/** Recordatorio de carrito abandonado. No mira `notifyOrderEmail`: tiene su propia bandera. */
+export async function sendCartReminder(data: CartReminderData) {
+  const b = await brand();
+  const saludo = data.firstName ? `Hola ${esc(data.firstName)},` : 'Hola,';
+  const first = data.step <= 1;
+  const subject = first
+    ? 'Tu talla te está esperando'
+    : data.coupon
+      ? `Tu carrito sigue guardado · ${data.coupon.label}`
+      : 'Tu carrito sigue guardado';
+  const title = first ? 'Dejaste algo en el carrito' : 'Tu carrito sigue guardado';
+  const intro = first
+    ? 'Guardamos los trajes que elegiste. Las tallas no quedan apartadas hasta que pagas, así que si las quieres, mejor no esperar mucho.'
+    : 'Tus productos siguen en el carrito, pero el stock por talla es corto y puede agotarse.';
+
+  const couponBlock = data.coupon
+    ? panel(
+        'Para ti',
+        `<span style="color:${CHALK};">${esc(data.coupon.label)}</span> con el código
+         <strong style="color:${ACCENT};letter-spacing:.12em;font-size:16px;">${esc(data.coupon.code)}</strong>.
+         Ya va aplicado al abrir el carrito desde este correo.`,
+        ACCENT,
+      )
+    : '';
+
+  const body =
+    heading(first ? 'Carrito guardado' : 'Último aviso', first ? ACCENT : WARN, title) +
+    `<p style="margin:0 0 6px;">${saludo}</p><p style="margin:0;">${intro}</p>` +
+    cartLinesBlock(b, data.lines) +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+       <td style="padding:8px 0;color:${CHALK_FAINT};font-size:13px;">Subtotal</td>
+       <td align="right" style="padding:8px 0;color:${CHALK};font-size:16px;font-weight:700;">${formatCLP(data.subtotal)}</td>
+     </tr></table>` +
+    couponBlock +
+    button(data.recoverUrl, 'Volver a mi carrito') +
+    `<p style="margin:18px 0 0;font-size:13px;color:${CHALK_FAINT};">¿Dudas con la talla? Responde este correo o revisa la
+       <a href="${b.siteUrl}/guia-de-tallas" style="color:${ACCENT};text-decoration:none;">guía de tallas</a>.</p>`;
+
+  const footer = `Recibes este correo porque dejaste tu correo con productos en el carrito de
+    <a href="${b.siteUrl}" style="color:#5A6470;">taupoc.cl</a>.
+    <a href="${esc(data.unsubscribeUrl)}" style="color:#5A6470;">No quiero más recordatorios</a>.`;
+
+  const text =
+    `${data.firstName ? `Hola ${data.firstName},` : 'Hola,'}\n\n${intro}\n\n` +
+    data.lines.map((l) => `· ${l.productName} · ${l.colorName} · Talla ${l.size} ×${l.quantity} — ${formatCLP(l.lineTotal)}`).join('\n') +
+    `\n\nSubtotal: ${formatCLP(data.subtotal)}\n` +
+    (data.coupon ? `\n${data.coupon.label} con el código ${data.coupon.code}.\n` : '') +
+    `\nVolver a mi carrito: ${data.recoverUrl}\n\nNo quiero más recordatorios: ${data.unsubscribeUrl}\n`;
+
+  return await sendMail({
+    to: data.to,
+    subject,
+    html: layout({ title: subject, preheader: intro, body, brand: b, footer }),
+    text,
+    ...(b.contactEmail ? { replyTo: b.contactEmail } : {}),
+    headers: {
+      'List-Unsubscribe': `<${data.oneClickUrl ?? data.unsubscribeUrl}>`,
+      ...(data.oneClickUrl ? { 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : {}),
+    },
+  });
+}
+
 function pedidoDeMuestra(destino: string): OrderMailData {
   return {
     number: 'TP-PRUEBA',
@@ -841,6 +958,21 @@ export async function sendTestMail(
         opts,
       );
       break;
+    case 'cart':
+    case 'cart-2': {
+      const b = await brand();
+      await sendCartReminder({
+        to,
+        firstName: 'Camila',
+        step: kind === 'cart' ? 1 : 2,
+        lines: order.items.map((i) => ({ ...i, imageUrl: null, lowStock: i.size === '26' })),
+        subtotal: order.subtotal,
+        recoverUrl: `${b.siteUrl}/carrito`,
+        unsubscribeUrl: `${b.siteUrl}/carrito/baja/prueba`,
+        coupon: kind === 'cart-2' ? { code: 'VUELVE5', label: '5% de descuento' } : null,
+      });
+      break;
+    }
     case 'reset': {
       const b = await brand();
       await sendPasswordReset(to, `${b.siteUrl}/cuenta/restablecer?token=prueba`);

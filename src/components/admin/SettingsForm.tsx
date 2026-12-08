@@ -318,6 +318,58 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
               </Card>
             ),
           },
+          {
+            id: 'carritos',
+            label: 'Carritos abandonados',
+            content: (
+              <Card
+                title="Recuperar carritos abandonados"
+                description="Se le escribe a quien dejó su correo (checkout, carrito, ruleta, newsletter o cuenta) y no terminó la compra."
+              >
+                <div className="space-y-4">
+                  <Checkbox
+                    name="cartRecoveryEnabled"
+                    defaultChecked={settings.cartRecoveryEnabled}
+                    label="Enviar recordatorios de carrito abandonado"
+                    help="El correo trae los productos con su foto y un botón que abre el mismo carrito en cualquier dispositivo. Se deja de enviar si la persona compra, vacía el carrito o se da de baja."
+                  />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Input
+                      label="Primer recordatorio (horas sin actividad)"
+                      name="cartRecoveryFirstHours"
+                      type="number"
+                      min={1}
+                      max={72}
+                      defaultValue={String(settings.cartRecoveryFirstHours)}
+                      help="Entre 1 y 72. Una hora funciona bien: todavía se acuerda de lo que eligió."
+                    />
+                    <Input
+                      label="Segundo recordatorio (horas sin actividad)"
+                      name="cartRecoverySecondHours"
+                      type="number"
+                      min={0}
+                      max={168}
+                      defaultValue={String(settings.cartRecoverySecondHours)}
+                      help="0 lo desactiva. Debe ser mayor que el primero."
+                    />
+                  </div>
+                  <Input
+                    label="Cupón del segundo recordatorio"
+                    hint="opcional"
+                    name="cartRecoveryCoupon"
+                    defaultValue={settings.cartRecoveryCoupon}
+                    placeholder="VUELVE5"
+                    help="Código de un cupón ya creado en Cupones. Solo va en el segundo correo, para no enseñar a esperar el descuento."
+                  />
+                </div>
+                <p className="mt-5 border-l-2 accent-border bg-ink-800 px-4 py-3 text-[12.5px] leading-relaxed text-chalk-dim">
+                  Solo carritos de taupoc.cl con menos de 7 días. Los recordatorios salen con la tarea
+                  programada de reservas (<code className="font-mono">/api/cron/reservas</code>) y también
+                  con el tráfico normal de la tienda, como mucho cada 5 minutos.
+                </p>
+              </Card>
+            ),
+          },
         ]}
       />
 
