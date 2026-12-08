@@ -92,10 +92,11 @@ export async function XmasHero({ campaign }: { campaign: ChristmasCampaign }) {
             <div className="relative aspect-[4/5] overflow-hidden rounded-[10px] border border-xmas-gold/30 shadow-lift">
               <Image src={foto} alt={destacado?.name ?? ''} fill sizes="(max-width: 1024px) 90vw, 40vw" className="object-cover" priority />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
-              {/* Moño de regalo en la esquina */}
-              <div aria-hidden className="absolute inset-y-0 left-[16%] w-3 bg-xmas-red/90 shadow-[0_0_0_1px_rgba(0,0,0,.2)]" />
-              <div aria-hidden className="absolute inset-x-0 top-[14%] h-3 bg-xmas-red/90 shadow-[0_0_0_1px_rgba(0,0,0,.2)]" />
-              <Gift className="absolute left-[16%] top-[14%] h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full bg-xmas-red p-2.5 text-xmas-gold shadow-lift" />
+              {/* Etiqueta de regalo en la esquina: no tapa el traje. */}
+              <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-xmas-red py-1.5 pl-1.5 pr-4 font-display text-[10.5px] font-bold uppercase tracking-widest text-white shadow-lift">
+                <Gift className="h-7 w-7 rounded-full bg-xmas-gold p-1.5 text-xmas-red-deep" />
+                Regalo ideal
+              </span>
               {destacado ? (
                 <p className="absolute inset-x-0 bottom-0 p-5 font-display text-[18px] uppercase leading-tight text-chalk">
                   {destacado.name}
