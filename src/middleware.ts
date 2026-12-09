@@ -44,10 +44,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.rewrite(url, { request: { headers } });
   }
 
-  // taupoc.cl es solo para Chile: las guías de envío al extranjero pasan a
-  // taupoc.lat, que es la tienda para el resto de Latinoamérica.
+  // taupoc.cl es solo para Chile: las guías de envío al extranjero viven en
+  // taupoc.lat con la misma ruta, así cada una pasa a su par y no al inicio.
   if (pathname === '/envios-internacionales' || pathname.startsWith('/envios-internacionales/')) {
-    return NextResponse.redirect(`${storeSiteUrl('INTL')}/`, 301);
+    return NextResponse.redirect(`${storeSiteUrl('INTL')}${pathname}`, 301);
   }
 
   // Las páginas de taupoc.lat no se ven desde taupoc.cl.

@@ -72,6 +72,16 @@ export const COUNTRIES: Country[] = [
     cities: ['Ciudad de México', 'Guadalajara', 'Monterrey'],
   },
   {
+    slug: 'venezuela',
+    code: 'VE',
+    name: 'Venezuela',
+    toName: 'a Venezuela',
+    term: 'traje de baño de competencia',
+    termPlural: 'trajes de baño de competencia',
+    alsoSearched: ['traje de natación de competencia', 'bañador de competencia'],
+    cities: ['Caracas', 'Valencia', 'Maracaibo', 'Barquisimeto'],
+  },
+  {
     slug: 'ecuador',
     code: 'EC',
     name: 'Ecuador',

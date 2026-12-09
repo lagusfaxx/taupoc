@@ -2,6 +2,16 @@ import Link from 'next/link';
 import { mediaSrcSet } from '@/lib/media-url';
 import { IntlCartLink } from './CartLink';
 import { IconInstagram, IconMail } from '@/components/ui/Icons';
+import { COUNTRIES } from '@/lib/international';
+import { INTL_LANDING_LINKS, intlCountryPath } from '@/lib/intl-landings';
+
+const GUIDES = [
+  '/trajes-de-bano-de-competencia',
+  '/traje-de-bano-de-competencia-hombre',
+  '/traje-de-bano-de-competencia-mujer',
+  '/fast-skin',
+  '/trajes-homologados-world-aquatics',
+];
 
 /*
  * Marco de taupoc.lat: la marca a la izquierda, tres palabras de navegación
@@ -90,6 +100,26 @@ export function IntlFooter({
   return (
     <footer className="mt-32 bg-paper">
       <div className="mx-auto max-w-[1600px] px-4 py-12 text-[13px] text-graphite-soft sm:px-8">
+        <nav aria-label="Guías y envíos por país" className="mb-10 grid gap-8 sm:grid-cols-2">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+            {GUIDES.map((href) => (
+              <li key={href}>
+                <Link href={href} className="hover:text-graphite hover:underline">
+                  {INTL_LANDING_LINKS[href]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px]">
+            {COUNTRIES.map((c) => (
+              <li key={c.slug}>
+                <Link href={intlCountryPath(c)} className="hover:text-graphite hover:underline">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <p>
           TAUPOC · Trajes de competencia homologados World Aquatics · Envíos a toda Latinoamérica
         </p>
