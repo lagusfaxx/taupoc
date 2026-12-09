@@ -5,13 +5,26 @@ import { getSettings } from '@/lib/settings';
 import { formatCLP } from '@/lib/money';
 import { LANDING_LINKS, type Landing } from '@/lib/landings';
 import { INTERNATIONAL_LINKS } from '@/lib/international';
+import { INTL_LANDINGS } from '@/lib/intl-landings';
 import { absoluteUrl, buildMetadata, jsonLd } from '@/lib/seo';
 import { ProductCard } from '@/components/store/ProductCard';
 import { ButtonLink } from '@/components/ui/Button';
 import { IconArrow } from '@/components/ui/Icons';
 
+/** Landings de taupoc.cl que tienen su par en taupoc.lat (misma ruta). */
+const INTL_PAIRS = new Set(
+  Object.values(INTL_LANDINGS)
+    .map((l) => l.clPath)
+    .filter(Boolean),
+);
+
 export function landingMetadata(landing: Landing): Metadata {
-  return buildMetadata({ title: landing.title, description: landing.description, path: landing.path });
+  return buildMetadata({
+    title: landing.title,
+    description: landing.description,
+    path: landing.path,
+    intlPath: INTL_PAIRS.has(landing.path) ? landing.path : undefined,
+  });
 }
 
 /**

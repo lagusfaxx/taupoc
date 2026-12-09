@@ -5,6 +5,8 @@ import { intlMetadata } from '@/lib/intl-seo';
 import { ProductGrid } from '@/components/intl/ProductGrid';
 import { HeroCarousel } from '@/components/intl/HeroCarousel';
 import { prisma } from '@/lib/db';
+import { COUNTRIES } from '@/lib/international';
+import { INTL_LANDING_LINKS, intlCountryPath } from '@/lib/intl-landings';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +14,8 @@ export const metadata: Metadata = intlMetadata({
   title: 'TAUPOC — Trajes de competencia homologados World Aquatics',
   absoluteTitle: true,
   description:
-    'Jammers y knee suits TAUPOC homologados por World Aquatics, con envío a toda Latinoamérica y pago en dólares.',
+    'Trajes de baño de competencia TAUPOC homologados por World Aquatics: jammers y knee suits con envío a ' +
+    'México, Colombia, Venezuela, Ecuador, Perú, Argentina y toda Latinoamérica. Pago en dólares con PayPal.',
   path: '/',
   clPath: '/',
 });
@@ -56,6 +59,55 @@ export default async function IntlHome() {
         priority={2}
       />
       <Collection id="mujer" title="Mujer" subtitle="Knee suit" href="/catalogo?genero=mujer" cards={women} />
+
+      <section className="mx-auto max-w-[1600px] px-4 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="text-[clamp(28px,3.5vw,48px)] leading-none">
+              Trajes de baño de competencia para toda Latinoamérica
+            </h2>
+            <p className="mt-6 text-[16px] leading-relaxed text-graphite-soft">
+              Jammers para hombre y knee suits para mujer homologados por World Aquatics, listos para torneos
+              federados. Los enviamos por FedEx o DHL a cualquier país de la región: el envío se cotiza con tu
+              dirección y pagas en dólares con PayPal.
+            </p>
+            <p className="mt-4 text-[16px] leading-relaxed text-graphite-soft">
+              Traje de competencia, fast skin, malla de competición, vestido de baño o terno de baño: cambia el
+              nombre según el país, el traje es el mismo.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
+              {[
+                '/trajes-de-bano-de-competencia',
+                '/traje-de-bano-de-competencia-hombre',
+                '/traje-de-bano-de-competencia-mujer',
+                '/fast-skin',
+                '/trajes-homologados-world-aquatics',
+              ].map((href) => (
+                <li key={href}>
+                  <Link href={href} className="text-cobalt underline-offset-[6px] hover:underline">
+                    {INTL_LANDING_LINKS[href]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-[22px] leading-none">Envíos por país</h2>
+            <ul className="mt-6 grid grid-cols-2 gap-x-6 border-t border-hairline text-[15px]">
+              {COUNTRIES.map((c) => (
+                <li key={c.slug} className="border-b border-hairline">
+                  <Link
+                    href={intlCountryPath(c)}
+                    className="flex min-h-11 items-center text-graphite underline-offset-[6px] hover:underline"
+                  >
+                    {c.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

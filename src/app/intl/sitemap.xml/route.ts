@@ -1,5 +1,6 @@
 import { getIntlCards } from '@/lib/intl-catalog';
 import { storeSiteUrl } from '@/lib/storefront';
+import { allIntlLandings } from '@/lib/intl-landings';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,16 +13,27 @@ export async function GET() {
   const lat = storeSiteUrl('INTL');
   const cl = storeSiteUrl('CL');
   const cards = await getIntlCards().catch(() => []);
-  const paths = ['/', '/catalogo', '/venta-por-mayor', ...new Set(cards.map((c) => c.href))];
+  // Cada ruta con su par en taupoc.cl (null si allá no existe).
+  const pages = new Map<string, string | null>([
+    ['/', '/'],
+    ['/catalogo', '/catalogo'],
+    ['/venta-por-mayor', '/venta-por-mayor'],
+    ...allIntlLandings().map((l) => [l.path, l.clPath ?? null] as [string, string | null]),
+    ...cards.map((c) => [c.href, c.href] as [string, string | null]),
+  ]);
   const esc = (s: string) => s.replace(/&/g, '&amp;');
-  const body = paths
-    .map((p) =>
+  const body = [...pages]
+    .map(([p, clPath]) =>
       [
         '  <url>',
         `    <loc>${esc(lat + p)}</loc>`,
-        `    <xhtml:link rel="alternate" hreflang="es-419" href="${esc(lat + p)}"/>`,
-        `    <xhtml:link rel="alternate" hreflang="es-CL" href="${esc(cl + p)}"/>`,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(lat + p)}"/>`,
+        ...(clPath
+          ? [
+              `    <xhtml:link rel="alternate" hreflang="es-419" href="${esc(lat + p)}"/>`,
+              `    <xhtml:link rel="alternate" hreflang="es-CL" href="${esc(cl + clPath)}"/>`,
+              `    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(lat + p)}"/>`,
+            ]
+          : []),
         '  </url>',
       ].join('\n'),
     )

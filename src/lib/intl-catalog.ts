@@ -1,5 +1,5 @@
 import 'server-only';
-import type { Gender } from '@prisma/client';
+import type { Gender, ProductKind } from '@prisma/client';
 import { prisma } from './db';
 import { clpToIntlCents } from './fx';
 import { getCurrentFx } from './fx-server';
@@ -50,10 +50,16 @@ export interface IntlCard {
 }
 
 /** Una tarjeta por color con foto real, primero lo que se puede comprar. */
-export async function getIntlCards(filters: { gender?: Gender } = {}): Promise<IntlCard[]> {
+export async function getIntlCards(
+  filters: { gender?: Gender; kind?: ProductKind } = {},
+): Promise<IntlCard[]> {
   const [products, fx] = await Promise.all([
     prisma.product.findMany({
-      where: { status: { in: [...VISIBLE] }, ...(filters.gender ? { gender: filters.gender } : {}) },
+      where: {
+        status: { in: [...VISIBLE] },
+        ...(filters.gender ? { gender: filters.gender } : {}),
+        ...(filters.kind ? { kind: filters.kind } : {}),
+      },
       orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { createdAt: 'asc' }],
       include: {
         colors: {
