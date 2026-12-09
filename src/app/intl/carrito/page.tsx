@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getCart } from '@/lib/cart';
 import { getCurrentFx } from '@/lib/fx-server';
-import { formatUsdCents } from '@/lib/fx';
+import { clpToIntlCents, formatUsdCents } from '@/lib/fx';
 import { evaluateIntlCart } from '@/lib/intl-cart';
 import { getSession } from '@/lib/auth';
 import { IntlCartSummary } from '@/components/intl/CartSummary';
@@ -61,7 +61,18 @@ export default async function IntlCartPage() {
                         </p>
                       ) : null}
                     </div>
-                    <p className="shrink-0">{formatUsdCents(l.lineCents)}</p>
+                    <p className="shrink-0 text-right">
+                      {l.salePercent != null && fx ? (
+                        <>
+                          <span className="text-signal-sale">{formatUsdCents(l.lineCents)}</span>
+                          <s className="block text-[13px] text-graphite-soft">
+                            {formatUsdCents(clpToIntlCents(l.regularUnitPrice, fx) * l.quantity)}
+                          </s>
+                        </>
+                      ) : (
+                        formatUsdCents(l.lineCents)
+                      )}
+                    </p>
                   </div>
                   <CartQuantity
                     itemId={l.itemId}
