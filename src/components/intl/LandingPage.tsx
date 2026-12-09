@@ -41,7 +41,9 @@ export async function IntlLandingPage({ landing }: { landing: IntlLanding }) {
         getIntlCards({ gender: 'MALE', kind: 'SWIMSUIT' }),
       ]).then(([women, men]) => [...women, ...men]);
 
-  const prices = cards.filter((c) => c.available && c.priceCents != null).map((c) => c.priceCents as number);
+  const prices = cards
+    .filter((c) => c.available && c.priceCents != null)
+    .map((c) => (c.sale?.all ? c.sale.priceCents : (c.priceCents as number)));
   const fromPrice = prices.length > 0 ? Math.min(...prices) : null;
 
   const crumbs = [

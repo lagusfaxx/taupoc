@@ -5,6 +5,7 @@ import { addToCart } from '@/actions/cart';
 import { announceCart, flyToCart } from '@/components/store/CartLink';
 import { announceIntlAdded } from './CartDrawer';
 import { cn } from '@/lib/utils';
+import { formatUsdCents } from '@/lib/fx';
 
 /**
  * Tallas y botón de compra de la ficha de taupoc.lat. Usa la misma acción del
@@ -13,14 +14,25 @@ import { cn } from '@/lib/utils';
 export function AddToCart({
   sizes,
   product,
+  saleBySize = false,
 }: {
-  sizes: { variantId: string; size: string; available: number; priceCents?: number | null }[];
+  sizes: {
+    variantId: string;
+    size: string;
+    available: number;
+    priceCents?: number | null;
+    regularCents?: number | null;
+    salePercent?: number | null;
+  }[];
+  /** Ofertas sueltas por talla: se marcan en cada botón. Con rebaja pareja no. */
+  saleBySize?: boolean;
   /** Para el panel de confirmación y el vuelo de la foto al carrito. */
   product: { name: string; color: string; imageUrl: string | null };
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, start] = useTransition();
+  const chosen = sizes.find((s) => s.variantId === selected) ?? null;
 
   function add() {
     if (!selected) return;
@@ -81,11 +93,22 @@ export function AddToCart({
                 )}
               >
                 {s.size}
+                {saleBySize && !out && s.salePercent ? (
+                  <span className="ml-1 text-[12px] text-signal-sale">−{s.salePercent}%</span>
+                ) : null}
               </button>
             </li>
           );
         })}
       </ul>
+
+      {saleBySize && chosen?.salePercent && chosen.priceCents != null && chosen.regularCents != null ? (
+        <p className="mt-4 text-[15px]">
+          Talla {chosen.size}:{' '}
+          <span className="text-signal-sale">{formatUsdCents(chosen.priceCents)}</span>{' '}
+          <s className="text-graphite-soft">{formatUsdCents(chosen.regularCents)}</s>
+        </p>
+      ) : null}
 
       <button
         type="button"

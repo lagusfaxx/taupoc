@@ -40,7 +40,12 @@ export default async function IntlProductPage({ params }: { params: Params }) {
   if (!view) notFound();
   if ('redirectTo' in view) permanentRedirect(view.redirectTo);
 
-  const { product, color, images, priceCents, sizes, colors } = view;
+  const { product, color, images, sizes, colors, sale } = view;
+  // Con rebaja pareja el precio del modelo es el rebajado; con ofertas por
+  // talla se mantiene el normal y se anuncian las tallas.
+  const pareja = sale?.all ? sale : null;
+  const priceCents = pareja ? pareja.priceCents : view.priceCents;
+  const saleSizes = pareja ? [] : sizes.filter((s) => s.salePercent != null && s.available > 0);
   const anyAvailable = sizes.some((s) => s.available > 0);
   const kind = product.gender === 'FEMALE' ? 'Mujer' : 'Hombre';
   const pagePath = `/producto/${slug}`;
@@ -77,6 +82,7 @@ export default async function IntlProductPage({ params }: { params: Params }) {
                   ? 'https://schema.org/InStock'
                   : 'https://schema.org/OutOfStock',
             itemCondition: 'https://schema.org/NewCondition',
+            ...(pareja?.endsAt ? { priceValidUntil: pareja.endsAt.slice(0, 10) } : {}),
             seller: { '@type': 'Organization', name: 'TAUPOC' },
           },
         }
@@ -124,13 +130,35 @@ export default async function IntlProductPage({ params }: { params: Params }) {
             {color.name}
           </p>
 
-          <p className="mt-4 text-[22px] lg:mt-8 text-graphite">
-            {product.status === 'COMING_SOON'
-              ? 'Próximamente'
-              : priceCents != null
-                ? formatUsdCents(priceCents)
-                : 'Precio por confirmar'}
+          <p className="mt-4 flex flex-wrap items-baseline gap-x-3 text-[22px] lg:mt-8 text-graphite">
+            {product.status === 'COMING_SOON' ? (
+              'Próximamente'
+            ) : priceCents != null ? (
+              <>
+                <span className={cn(pareja && 'text-signal-sale')}>{formatUsdCents(priceCents)}</span>
+                {pareja ? (
+                  <>
+                    <s className="text-[17px] text-graphite-soft">{formatUsdCents(pareja.regularCents)}</s>
+                    <span className="text-[15px] text-signal-sale">−{pareja.percent}%</span>
+                  </>
+                ) : null}
+              </>
+            ) : (
+              'Precio por confirmar'
+            )}
           </p>
+          {pareja ? (
+            <p className="mt-1 text-[14px] text-signal-sale">
+              Ahorras {formatUsdCents(pareja.regularCents - pareja.priceCents)}
+              {pareja.endsAt
+                ? ` · hasta el ${new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', timeZone: 'America/Santiago' }).format(new Date(pareja.endsAt))}`
+                : ''}
+            </p>
+          ) : saleSizes.length > 0 ? (
+            <p className="mt-1 text-[14px] text-signal-sale">
+              Oferta en talla{saleSizes.length > 1 ? 's' : ''} {saleSizes.map((s) => s.size).join(', ')}
+            </p>
+          ) : null}
           <p className="mt-1 text-[13px] text-graphite-soft">
             <span className="lg:hidden">
               En dólares. Impuestos de importación por cuenta del comprador.
@@ -169,6 +197,7 @@ export default async function IntlProductPage({ params }: { params: Params }) {
           {product.status === 'ACTIVE' && anyAvailable ? (
             <AddToCart
               sizes={sizes}
+              saleBySize={!pareja}
               product={{ name: product.name, color: color.name, imageUrl: images[0]?.url ?? null }}
             />
           ) : (

@@ -34,8 +34,21 @@ export function ProductGrid({ cards, priority = 0 }: { cards: IntlCard[]; priori
                   <span className="text-graphite-soft">Próximamente</span>
                 ) : !card.available ? (
                   <span className="text-graphite-soft">Agotado</span>
+                ) : card.sale?.all ? (
+                  <>
+                    <span className="text-signal-sale">{formatUsdCents(card.sale.priceCents)}</span>{' '}
+                    <s className="text-[13px] text-graphite-soft">{formatUsdCents(card.sale.regularCents)}</s>
+                    <span className="block text-[13px] text-signal-sale">−{card.sale.percent}%</span>
+                  </>
                 ) : card.priceCents != null ? (
-                  formatUsdCents(card.priceCents)
+                  <>
+                    {formatUsdCents(card.priceCents)}
+                    {card.sale ? (
+                      <span className="block text-[13px] text-signal-sale">
+                        Talla {card.sale.size}: {formatUsdCents(card.sale.priceCents)}
+                      </span>
+                    ) : null}
+                  </>
                 ) : null}
               </p>
             </div>
