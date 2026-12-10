@@ -1327,6 +1327,8 @@ model EmailCampaign {
   ctaPath    String   @default("/catalogo")
   /// SUBSCRIBERS, MARKETING_USERS, BUYERS.
   audiences  String[]
+  /// Correos escritos a mano: un cliente puntual o unos pocos.
+  manualEmails String[] @default([])
   /// DRAFT, SENDING, SENT, CANCELLED.
   status     String   @default("DRAFT")
   total      Int      @default(0)

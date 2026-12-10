@@ -82,7 +82,9 @@ export function CampaignManager({
 }) {
   const router = useRouter();
   const [store, setStore] = useState<Store>('CL');
-  const [audiences, setAudiences] = useState<Audience[]>(['SUBSCRIBERS', 'MARKETING_USERS']);
+  // Sin listas marcadas de entrada: escribir un correo y olvidar desmarcar
+  // una lista no debe terminar en un envío masivo.
+  const [audiences, setAudiences] = useState<Audience[]>([]);
   // Campos controlados: React vacía los no controlados al terminar una acción
   // del formulario, y después de la prueba hay que poder enviar lo mismo.
   const [fields, setFields] = useState({
@@ -93,6 +95,7 @@ export function CampaignManager({
     ctaLabel: 'Ver trajes',
     ctaPath: '/catalogo',
     testEmail: adminEmail,
+    manualEmails: '',
   });
   const bind = (name: keyof typeof fields) => ({
     name,
@@ -104,7 +107,13 @@ export function CampaignManager({
   const [sendState, sendAction, sendPending] = useActionState(launchCampaign, null);
   const [, startCancel] = useTransition();
 
-  const upTo = audiences.reduce((s, a) => s + counts[store][a], 0);
+  const manualCount = new Set(
+    fields.manualEmails
+      .split(/[\s,;]+/)
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)),
+  ).size;
+  const upTo = audiences.reduce((s, a) => s + counts[store][a], 0) + manualCount;
   const sending = campaigns.some((c) => c.status === 'SENDING');
 
   // Mientras alguna se envía, el avance se refresca solo.
@@ -159,8 +168,19 @@ export function CampaignManager({
           </Select>
         </div>
 
+        <Textarea
+          label="Enviar a estos correos"
+          hint="opcional"
+          {...bind('manualEmails')}
+          rows={2}
+          placeholder="cliente@ejemplo.com"
+          help="Para un cliente puntual o unos pocos: separa los correos con comas o saltos de línea. Se suman a las listas que marques abajo."
+        />
+
         <fieldset>
-          <legend className="mb-3 text-[13px] text-chalk-dim">Destinatarios en {STORE_LABEL[store]}</legend>
+          <legend className="mb-3 text-[13px] text-chalk-dim">
+            Listas de {STORE_LABEL[store]} <span className="text-chalk-faint">(opcional)</span>
+          </legend>
           <div className="grid gap-3 sm:grid-cols-3">
             {(Object.keys(AUDIENCE_INFO) as Audience[]).map((a) => (
               <div key={a} className="border border-line bg-ink-900 p-3.5">
@@ -232,9 +252,13 @@ export function CampaignManager({
           <Button
             type="submit"
             formAction={sendAction}
-            disabled={sendPending || !transportReady || audiences.length === 0 || upTo === 0}
+            disabled={sendPending || !transportReady || upTo === 0}
           >
-            {sendPending ? 'Preparando…' : `Enviar a hasta ${upTo} personas`}
+            {sendPending
+              ? 'Preparando…'
+              : audiences.length === 0
+                ? `Enviar a ${upTo} ${upTo === 1 ? 'persona' : 'personas'}`
+                : `Enviar a hasta ${upTo} personas`}
           </Button>
           <Notice state={sendState} />
         </div>
