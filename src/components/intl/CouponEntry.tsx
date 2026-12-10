@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { applyIntlCoupon } from '@/actions/coupon-intl';
 import type { IntlCartPricing } from '@/lib/intl-checkout';
+import { formatUsdCents } from '@/lib/fx';
 
 /** Sin un form propio: también se usa dentro del formulario de pago. */
 export function CouponEntry({
@@ -106,7 +107,10 @@ export function CouponEntry({
       ) : null}
       {pricing.freeShipping ? (
         <p className="mt-2 text-[13px] text-graphite-soft">
-          Envío gratis aplicado. Los impuestos de importación siguen por cuenta del comprador.
+          {pricing.shippingCapCents != null
+            ? `Envío gratis hasta ${formatUsdCents(pricing.shippingCapCents)}; si cuesta más, pagas solo la diferencia.`
+            : 'Envío gratis aplicado.'}{' '}
+          Los impuestos de importación siguen por cuenta del comprador.
         </p>
       ) : null}
     </div>

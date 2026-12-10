@@ -19,6 +19,8 @@ const schema = z.object({
   startsAt: z.string().optional(),
   endsAt: z.string().optional(),
   active: z.string().optional(),
+  intlFreeShipping: z.string().optional(),
+  intlShippingCapUsd: z.string().optional(),
 });
 
 const dateOrNull = (v?: string) => {
@@ -76,6 +78,10 @@ export async function saveCoupon(_prev: AdminState | null, formData: FormData): 
     startsAt,
     endsAt,
     active: d.active === 'on',
+    // Envío gratis en taupoc.lat: solo para cupones de envío gratis.
+    intlFreeShipping: d.type === 'FREE_SHIPPING' && d.intlFreeShipping === 'on',
+    intlShippingCapUsd:
+      d.type === 'FREE_SHIPPING' && d.intlFreeShipping === 'on' ? intOrNull(d.intlShippingCapUsd) : null,
   };
 
   const clash = await prisma.coupon.findFirst({

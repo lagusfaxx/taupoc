@@ -30,6 +30,7 @@ export async function evaluateIntlCart(cart: CartSummary, fx: FxConfig, email?: 
     subtotalCents: lines.reduce((sum, line) => sum + line.lineCents, 0),
     discountCents: coupon.ok ? coupon.discount : 0,
     freeShipping: coupon.ok && coupon.freeShipping,
+    shippingCapCents: coupon.ok && coupon.freeShipping ? (coupon.shippingCap ?? null) : null,
     couponCode: coupon.ok ? coupon.coupon!.code : null,
     requestedCouponCode: cart.requestedCouponCode,
     couponError:

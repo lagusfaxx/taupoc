@@ -617,6 +617,12 @@ model Coupon {
   startsAt     DateTime?
   endsAt       DateTime?
   active       Boolean    @default(true)
+  /// Envío gratis también en taupoc.lat. Apagado, el cupón de envío gratis
+  /// solo vale en taupoc.cl: el envío internacional se cobra a costo.
+  intlFreeShipping   Boolean @default(false)
+  /// Tope en dólares enteros del envío que cubre el cupón en taupoc.lat.
+  /// Null: cubre el envío completo. Sobre el tope, el cliente paga la diferencia.
+  intlShippingCapUsd Int?
   createdAt    DateTime   @default(now())
 
   products CouponProduct[]

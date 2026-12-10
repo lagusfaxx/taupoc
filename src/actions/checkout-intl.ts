@@ -282,7 +282,11 @@ export async function placeIntlOrder(
     type: 'created',
     message:
       `Pedido de taupoc.lat por ${d.email}: ${formatUsdCents(subtotalCents)} en productos − ${formatUsdCents(discountCents)} de descuento${pricing.couponCode ? ` (${pricing.couponCode})` : ''} + ${formatUsdCents(freightCents)} ` +
-      `de envío (${shipping.carrier} ${shipping.label}) = ${formatUsdCents(totalCents)}. Tipo de cambio ${fx.clpPerUsd}, ` +
+      `de envío (${shipping.carrier} ${shipping.label}` +
+      (freightCents < shipping.cents
+        ? `; costaba ${formatUsdCents(shipping.cents)}, el cupón cubre ${formatUsdCents(shipping.cents - freightCents)}`
+        : '') +
+      `) = ${formatUsdCents(totalCents)}. Tipo de cambio ${fx.clpPerUsd}, ` +
       `margen ${fx.marginPct} %. Documento: ${d.taxId || '—'}. Aceptó que los impuestos de importación son por su cuenta.`,
   });
 
