@@ -9,7 +9,7 @@ import { LogoMark } from '@/components/ui/Logo';
 import {
   IconBox,
   IconSpark, IconChart, IconClose, IconDoc, IconMenu, IconSettings,
-  IconTag, IconTruck, IconUsers, IconExternal, IconRuler,
+  IconTag, IconTruck, IconUsers, IconExternal, IconRuler, IconMail,
 } from '@/components/ui/Icons';
 
 interface NavGroup {
@@ -55,6 +55,7 @@ export function AdminShell({
         { href: '/admin/inventario', label: 'Inventario', icon: IconBox, badge: lowStock },
         { href: '/admin/categorias', label: 'Categorías', icon: IconRuler },
         { href: '/admin/cupones', label: 'Cupones', icon: IconTag },
+        { href: '/admin/correos', label: 'Correos con cupón', icon: IconMail },
       ],
     },
     {

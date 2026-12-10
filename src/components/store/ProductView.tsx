@@ -668,7 +668,7 @@ export function ProductView({
                 </>
               ) : null}
               <span className="w-full text-[11.5px] font-normal text-chalk-faint">
-                Precio de oferta · no acumulable con cupones
+                Precio de oferta · se suma a tu cupón
               </span>
             </p>
           ) : !variant && tallasEnOferta.length > 0 && !product.comingSoon ? (

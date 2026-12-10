@@ -101,8 +101,8 @@ export function SizeDeals({ productId, rows }: { productId: string; rows: SizeDe
           <strong className="text-chalk"> “−X%”</strong> (y “Solo talla N” bajo el precio) en la tarjeta y en la ficha, con cuenta
           regresiva si le pones término. Al vencer, la talla vuelve sola a su precio normal. “Quedan
           pocas” muestra <strong className="text-chalk">“¡Quedan solo N!”</strong> cuando el stock real
-          de un color baja de ese número (vacío = {DEFAULT_SCARCITY_FROM}, 0 = nunca). Los cupones no se
-          aplican a las tallas en oferta: es oferta o cupón.
+          de un color baja de ese número (vacío = {DEFAULT_SCARCITY_FROM}, 0 = nunca). Los cupones se suman
+          a la oferta: se calculan sobre el precio ya rebajado.
         </p>
         <Save dirty={dirtySizes.length} />
       </div>

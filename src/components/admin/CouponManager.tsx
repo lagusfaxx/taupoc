@@ -71,8 +71,8 @@ function CouponForm({
 
       <p className="mb-4 text-[13px] text-chalk-muted">
         Los descuentos de porcentaje y monto fijo funcionan en taupoc.cl y taupoc.lat, con usos
-        compartidos. Los montos en pesos se convierten a dólares en .lat. Los cupones de envío gratis
-        son exclusivos de taupoc.cl.
+        compartidos. Los montos en pesos se convierten a dólares en .lat. Los de envío gratis valen en
+        taupoc.cl y, si los marcas, también en taupoc.lat.
       </p>
 
       {state ? (
