@@ -25,6 +25,11 @@ export interface CouponEvaluation {
   discount: number;
   /** El cupón cubre el costo de envío. */
   freeShipping: boolean;
+  /**
+   * Tope del envío que cubre, en la unidad menor de la moneda (centavos en
+   * USD). Null: lo cubre completo. Solo lo usa taupoc.lat.
+   */
+  shippingCap?: number | null;
 }
 
 const NO_DISCOUNT: CouponEvaluation = { ok: false, discount: 0, freeShipping: false };
@@ -59,7 +64,7 @@ export async function evaluateCoupon(
   if (!coupon || !coupon.active) {
     return { ...NO_DISCOUNT, reason: 'El cupón no existe o está inactivo.' };
   }
-  if (storefront === 'INTL' && coupon.type === 'FREE_SHIPPING') {
+  if (storefront === 'INTL' && coupon.type === 'FREE_SHIPPING' && !coupon.intlFreeShipping) {
     return { ...NO_DISCOUNT, reason: 'Este cupón de envío gratis solo es válido en taupoc.cl.' };
   }
   const now = new Date();
@@ -125,7 +130,9 @@ export async function evaluateCoupon(
   }
 
   if (coupon.type === 'FREE_SHIPPING') {
-    return { ok: true, coupon, discount: 0, freeShipping: true };
+    const shippingCap =
+      storefront === 'INTL' && coupon.intlShippingCapUsd != null ? coupon.intlShippingCapUsd * 100 : null;
+    return { ok: true, coupon, discount: 0, freeShipping: true, shippingCap };
   }
   if (coupon.type === 'PERCENT') {
     const pct = Math.min(100, Math.max(0, coupon.value));

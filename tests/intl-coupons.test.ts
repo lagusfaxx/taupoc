@@ -34,6 +34,8 @@ test('shared coupons in CLP and USD against PostgreSQL', async (t) => {
         perUserLimit: null,
         startsAt: null,
         endsAt: null,
+        intlFreeShipping: false,
+        intlShippingCapUsd: null,
         products: { deleteMany: {} },
         ...data,
       },
@@ -119,7 +121,7 @@ test('shared coupons in CLP and USD against PostgreSQL', async (t) => {
       },
     );
     await t.test(
-      'free shipping is exclusive to CL, including previously saved INTL codes',
+      'free shipping stays CL-only unless the coupon enables INTL',
       async () => {
         await reset({ type: 'FREE_SHIPPING', value: 0 });
         const domestic = await evaluateCoupon(code, lines);
@@ -145,6 +147,32 @@ test('shared coupons in CLP and USD against PostgreSQL', async (t) => {
         assert.deepEqual(intlTotal(pricing, 3040), { shippingCents: 3040, totalCents: 32840 });
       },
     );
+    await t.test('free shipping enabled for INTL covers freight, up to the USD cap', async () => {
+      const cart = {
+        requestedCouponCode: code,
+        couponCode: code,
+        couponFreeShipping: true,
+        lines: [{ productId: product.id, unitPrice: 139990, quantity: 2 }],
+      } as CartSummary;
+
+      await reset({ type: 'FREE_SHIPPING', value: 0, intlFreeShipping: true });
+      const full = (await evaluateIntlCart(cart, fx)).pricing;
+      assert.equal(full.couponCode, code);
+      assert.equal(full.freeShipping, true);
+      assert.equal(full.shippingCapCents, null);
+      assert.deepEqual(intlTotal(full, 3040), { shippingCents: 0, totalCents: 29800 });
+
+      await reset({ type: 'FREE_SHIPPING', value: 0, intlFreeShipping: true, intlShippingCapUsd: 25 });
+      const capped = (await evaluateIntlCart(cart, fx)).pricing;
+      assert.equal(capped.shippingCapCents, 2500);
+      assert.deepEqual(intlTotal(capped, 3040), { shippingCents: 540, totalCents: 30340 });
+      assert.deepEqual(intlTotal(capped, 1800), { shippingCents: 0, totalCents: 29800 });
+
+      // El tope en dólares no cambia nada en taupoc.cl.
+      const domestic = await evaluateCoupon(code, lines);
+      assert.equal(domestic.freeShipping, true);
+      assert.equal(domestic.shippingCap, null);
+    });
     await t.test(
       'INTL re-evaluates the stored code even if CLP evaluation rejected it',
       async () => {

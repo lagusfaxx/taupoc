@@ -11,7 +11,7 @@ import {
   type IntlShippingOption,
 } from '@/actions/checkout-intl';
 import { formatUsdCents } from '@/lib/fx';
-import { intlTotal, taxIdRule, type IntlCartPricing } from '@/lib/intl-checkout';
+import { intlShippingCharge, intlTotal, taxIdRule, type IntlCartPricing } from '@/lib/intl-checkout';
 import { CouponEntry } from './CouponEntry';
 import { cn } from '@/lib/utils';
 import { AddressSearch, type PickedAddress } from './AddressSearch';
@@ -348,7 +348,7 @@ export function IntlCheckoutForm({
                         <span className="block text-[14px] text-graphite-soft">{o.estimate}</span>
                       ) : null}
                     </span>
-                    <span>{pricing.freeShipping ? 'Gratis' : formatUsdCents(o.cents)}</span>
+                    <ShippingPrice cents={o.cents} charged={intlShippingCharge(pricing, o.cents)} />
                   </label>
                 </li>
               ))}
@@ -408,7 +408,7 @@ export function IntlCheckoutForm({
             <div className="flex justify-between">
               <dt>Envío</dt>
               <dd>
-                {shipping ? (pricing.freeShipping ? 'Gratis' : formatUsdCents(freight)) : '—'}
+                {shipping ? <ShippingPrice cents={shipping.cents} charged={freight} /> : '—'}
               </dd>
             </div>
             <div className="flex justify-between border-t border-hairline pt-3 text-[18px] font-medium">
@@ -453,5 +453,17 @@ export function IntlCheckoutForm({
         </div>
       </aside>
     </form>
+  );
+}
+
+/** Precio de un envío: "Gratis", o lo que queda tras el tope del cupón con el original tachado. */
+function ShippingPrice({ cents, charged }: { cents: number; charged: number }) {
+  if (charged === 0) return <span>Gratis</span>;
+  if (charged === cents) return <span>{formatUsdCents(cents)}</span>;
+  return (
+    <span className="text-right">
+      {formatUsdCents(charged)}{' '}
+      <s className="text-[13px] text-graphite-soft">{formatUsdCents(cents)}</s>
+    </span>
   );
 }

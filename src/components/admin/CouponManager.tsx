@@ -26,6 +26,8 @@ export interface CouponData {
   endsAt: string | null;
   active: boolean;
   productIds: string[];
+  intlFreeShipping: boolean;
+  intlShippingCapUsd: number | null;
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -59,6 +61,7 @@ function CouponForm({
   const [state, action] = useActionState<AdminState | null, FormData>(saveCoupon, null);
   const [type, setType] = useState(coupon?.type ?? 'PERCENT');
   const [restrict, setRestrict] = useState((coupon?.productIds.length ?? 0) > 0);
+  const [intlFree, setIntlFree] = useState(coupon?.intlFreeShipping ?? false);
   const router = useRouter();
   if (state?.ok) setTimeout(() => { router.refresh(); onDone(); }, 250);
 
@@ -111,7 +114,31 @@ function CouponForm({
             placeholder={type === 'PERCENT' ? '10' : '15.000'}
             help={type === 'PERCENT' ? 'Entre 1 y 100.' : 'En pesos chilenos.'}
           />
-        ) : null}
+        ) : (
+          <div className="space-y-3 sm:col-span-2">
+            <Checkbox
+              name="intlFreeShipping"
+              checked={intlFree}
+              onChange={(e) => setIntlFree(e.target.checked)}
+              label="También en taupoc.lat (envío internacional)"
+            />
+            {intlFree ? (
+              <Input
+                label="Tope del envío en taupoc.lat"
+                hint="opcional"
+                name="intlShippingCapUsd"
+                type="number"
+                defaultValue={coupon?.intlShippingCapUsd ?? ''}
+                placeholder="40"
+                help="En dólares. El cupón cubre el envío hasta ese monto y el cliente paga la diferencia. Vacío: cubre el envío completo, cueste lo que cueste."
+              />
+            ) : (
+              <p className="text-[12px] text-chalk-faint">
+                Sin marcar, el cupón solo vale en taupoc.cl: en .lat el envío internacional se cobra a costo.
+              </p>
+            )}
+          </div>
+        )}
 
         <Input
           label="Compra mínima"
@@ -239,6 +266,13 @@ export function CouponManager({
                       ? formatCLP(coupon.value)
                       : 'Envío gratis'}
                 </p>
+                {coupon.type === 'FREE_SHIPPING' ? (
+                  <p className="text-[11.5px] text-chalk-faint">
+                    {coupon.intlFreeShipping
+                      ? `.cl y .lat${coupon.intlShippingCapUsd != null ? ` (tope US$ ${coupon.intlShippingCapUsd})` : ''}`
+                      : 'Solo .cl'}
+                  </p>
+                ) : null}
                 <p className="text-[11.5px] text-chalk-faint">{TYPE_LABEL[coupon.type]}</p>
               </div>
 

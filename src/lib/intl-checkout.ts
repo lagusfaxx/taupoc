@@ -18,13 +18,25 @@ export interface IntlCartPricing {
   requestedCouponCode: string | null;
   couponError: string | null;
   freeShipping: boolean;
+  /** Tope en centavos del envío que cubre el cupón; null lo cubre completo. */
+  shippingCapCents: number | null;
+}
+
+/** Lo que paga el cliente por un envío de `freightCents`, con el cupón aplicado. */
+export function intlShippingCharge(
+  pricing: Pick<IntlCartPricing, 'freeShipping' | 'shippingCapCents'>,
+  freightCents: number,
+): number {
+  if (!pricing.freeShipping) return freightCents;
+  if (pricing.shippingCapCents == null) return 0;
+  return Math.max(0, freightCents - pricing.shippingCapCents);
 }
 
 export function intlTotal(
-  pricing: Pick<IntlCartPricing, 'subtotalCents' | 'discountCents' | 'freeShipping'>,
+  pricing: Pick<IntlCartPricing, 'subtotalCents' | 'discountCents' | 'freeShipping' | 'shippingCapCents'>,
   freightCents = 0,
 ) {
-  const shippingCents = pricing.freeShipping ? 0 : freightCents;
+  const shippingCents = intlShippingCharge(pricing, freightCents);
   return {
     shippingCents,
     totalCents: Math.max(0, pricing.subtotalCents - pricing.discountCents) + shippingCents,

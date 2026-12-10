@@ -36,7 +36,9 @@ export function IntlCartSummary({
       </dl>
       <p className="mt-3 text-[14px] text-graphite-soft">
         {pricing.freeShipping
-          ? 'Tu cupón cubre el envío. Elige la entrega en el siguiente paso.'
+          ? pricing.shippingCapCents != null
+            ? `Tu cupón cubre hasta ${formatUsdCents(pricing.shippingCapCents)} de envío. Elige la entrega en el siguiente paso.`
+            : 'Tu cupón cubre el envío. Elige la entrega en el siguiente paso.'
           : 'El envío se calcula con tu dirección en el siguiente paso.'}{' '}
         Precios en dólares.
       </p>

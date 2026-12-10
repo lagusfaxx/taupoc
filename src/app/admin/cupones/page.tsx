@@ -37,6 +37,8 @@ export default async function AdminCouponsPage() {
           type: c.type,
           value: c.value,
           minSubtotal: c.minSubtotal,
+          intlFreeShipping: c.intlFreeShipping,
+          intlShippingCapUsd: c.intlShippingCapUsd,
           maxUses: c.maxUses,
           usedCount: c.usedCount,
           perUserLimit: c.perUserLimit,
