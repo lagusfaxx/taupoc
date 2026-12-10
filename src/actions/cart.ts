@@ -214,7 +214,7 @@ export async function applyCoupon(
   return {
     ok: true,
     message: conOferta
-      ? `Cupón ${code} aplicado. No incluye las tallas en oferta: es oferta o cupón.`
+      ? `Cupón ${code} aplicado, sumado a los precios de oferta.`
       : `Cupón ${code} aplicado.`,
   };
 }

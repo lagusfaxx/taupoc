@@ -129,7 +129,7 @@ export async function couponOffer(
     ...(coupon.minSubtotal ? [`Compra mínima ${money(coupon.minSubtotal)}`] : []),
     ...(coupon.endsAt ? [`Válido hasta el ${formatDate(coupon.endsAt)}`] : []),
     ...(coupon.perUserLimit === 1 ? ['Un uso por persona'] : []),
-    'No se suma a productos en oferta',
+    'Se suma a los precios de oferta',
   ];
   return { ok: true, label, terms };
 }

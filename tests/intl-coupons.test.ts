@@ -173,6 +173,21 @@ test('shared coupons in CLP and USD against PostgreSQL', async (t) => {
       assert.equal(domestic.freeShipping, true);
       assert.equal(domestic.shippingCap, null);
     });
+    await t.test('coupons stack with size sales, on the already discounted price', async () => {
+      const onSale = [{ productId: product.id, unitPrice: 13410, quantity: 2, onSale: true }];
+      await reset({ type: 'PERCENT', value: 10 });
+      const pct = await evaluateCoupon(code, onSale, null, usd, 'INTL');
+      assert.equal(pct.ok, true);
+      assert.equal(pct.discount, 2682);
+
+      // Todo el carrito con el 10 % de temporada y cupón de envío gratis en .lat.
+      await reset({ type: 'FREE_SHIPPING', value: 0, intlFreeShipping: true });
+      const free = await evaluateCoupon(code, onSale, null, usd, 'INTL');
+      assert.equal(free.ok, true);
+      assert.equal(free.freeShipping, true);
+      const domestic = await evaluateCoupon(code, [{ ...onSale[0], unitPrice: 125990 }]);
+      assert.equal(domestic.ok, true);
+    });
     await t.test(
       'INTL re-evaluates the stored code even if CLP evaluation rejected it',
       async () => {
