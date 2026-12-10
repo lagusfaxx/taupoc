@@ -1,7 +1,7 @@
 import 'server-only';
 import type { OrderStatus } from '@prisma/client';
 import { prisma } from './db';
-import { sendMail } from './mail';
+import { campaignText, sendMail, type CampaignMailContent } from './mail';
 import { getSettings } from './settings';
 import { formatUsdCents } from './fx';
 import { storeSiteUrl } from './storefront';
@@ -126,4 +126,48 @@ export async function sendIntlOrderStatus(orderId: string, status: OrderStatus) 
 </body></html>`;
 
   return sendMail({ to: order.email, subject: copy.subject(order.number), html, replyTo: settings.contactEmail });
+}
+
+/** Campaña de taupoc.lat: en claro y con la marca TAUPOC, como la tienda. */
+export async function renderCampaignIntl(c: CampaignMailContent): Promise<{ html: string; text: string }> {
+  const settings = await getSettings();
+  const site = storeSiteUrl('INTL');
+  const coupon = c.coupon
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;border:1px solid ${LINE};">
+        <tr><td style="padding:20px;">
+          <p style="margin:0;font-size:13px;color:${SOFT};">Tu cupón</p>
+          <p style="margin:6px 0 0;font-size:16px;color:${INK};">${esc(c.coupon.label)} con el código
+            <strong style="color:${ACCENT};letter-spacing:0.12em;font-size:19px;">${esc(c.coupon.code)}</strong></p>
+          <p style="margin:6px 0 0;font-size:14px;color:${SOFT};">Se aplica solo al entrar desde este correo.</p>
+          ${c.coupon.terms.length ? `<p style="margin:10px 0 0;font-size:12px;color:${SOFT};">${c.coupon.terms.map(esc).join(' · ')}</p>` : ''}
+        </td></tr>
+      </table>`
+    : '';
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#fff;">
+  <div style="display:none;max-height:0;overflow:hidden;">${esc(c.paragraphs[0] ?? c.heading)}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#fff;">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:Inter,Helvetica,Arial,sans-serif;">
+        <tr><td style="font-size:18px;font-weight:600;letter-spacing:0.18em;color:${INK};padding-bottom:40px;">
+          <a href="${site}" style="color:${INK};text-decoration:none;">TAUPOC</a>
+        </td></tr>
+        <tr><td>
+          <h1 style="margin:0;font-size:34px;line-height:1.05;letter-spacing:-0.03em;font-weight:600;color:${INK};">${esc(c.heading)}</h1>
+          ${c.paragraphs.map((p) => `<p style="margin:16px 0 0;font-size:16px;line-height:1.55;color:${SOFT};">${esc(p)}</p>`).join('')}
+          ${coupon}
+          <p style="margin:28px 0 0;"><a href="${esc(c.ctaUrl)}" style="display:inline-block;background:${ACCENT};color:#fff;text-decoration:none;padding:14px 24px;font-size:15px;">${esc(c.ctaLabel)}</a></p>
+          <p style="margin:40px 0 0;font-size:13px;line-height:1.55;color:${SOFT};">
+            ¿Dudas? Responde este correo${settings.contactEmail ? ` o escríbenos a ${esc(settings.contactEmail)}` : ''}.<br>
+            <a href="${site}" style="color:${ACCENT};">taupoc.lat</a>
+          </p>
+          <p style="margin:24px 0 0;font-size:12px;line-height:1.55;color:${SOFT};">
+            Recibes este correo porque te suscribiste o compraste en taupoc.lat.
+            <a href="${esc(c.unsubscribeUrl)}" style="color:${SOFT};">No quiero recibir más promociones</a>.
+          </p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+  return { html, text: campaignText(c) };
 }

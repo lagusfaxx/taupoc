@@ -483,7 +483,8 @@ model Cart {
   @@index([activityAt])
 }
 
-/// Correos que pidieron no recibir más recordatorios de carrito.
+/// Correos que pidieron no recibir más correos promocionales: recordatorios
+/// de carrito y campañas. Los correos de pedidos siguen llegando.
 model MailOptOut {
   email     String   @id
   createdAt DateTime @default(now())
@@ -625,8 +626,9 @@ model Coupon {
   intlShippingCapUsd Int?
   createdAt    DateTime   @default(now())
 
-  products CouponProduct[]
-  orders   Order[]
+  products  CouponProduct[]
+  orders    Order[]
+  campaigns EmailCampaign[]
 }
 
 model CouponProduct {
@@ -1302,4 +1304,59 @@ model SiteEvent {
   @@index([type, createdAt])
   @@index([sessionId])
   @@index([productId, createdAt])
+}
+
+/**
+ * Campaña de correo con cupón. Cada una es de una sola tienda (CL o INTL) y
+ * se manda a las listas que se marquen al crearla. Los destinatarios se
+ * congelan al enviar: quien se suscribe después no la recibe a medias.
+ */
+model EmailCampaign {
+  id         String   @id @default(cuid())
+  /// "CL" (taupoc.cl) o "INTL" (taupoc.lat).
+  storefront String   @default("CL")
+  subject    String
+  /// Título grande del correo.
+  heading    String
+  /// Texto en párrafos separados por una línea en blanco.
+  body       String
+  couponId   String?
+  /// Texto del botón; va a la tienda con el cupón ya aplicado.
+  ctaLabel   String   @default("Ver trajes")
+  /// Ruta de la tienda a la que lleva el botón, ej. /catalogo.
+  ctaPath    String   @default("/catalogo")
+  /// SUBSCRIBERS, MARKETING_USERS, BUYERS.
+  audiences  String[]
+  /// DRAFT, SENDING, SENT, CANCELLED.
+  status     String   @default("DRAFT")
+  total      Int      @default(0)
+  sent       Int      @default(0)
+  failed     Int      @default(0)
+  clicks     Int      @default(0)
+  createdAt  DateTime @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  coupon     Coupon?                  @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  recipients EmailCampaignRecipient[]
+
+  @@index([createdAt])
+}
+
+model EmailCampaignRecipient {
+  id         String    @id @default(cuid())
+  campaignId String
+  email      String
+  /// Va en los enlaces del correo: botón con cupón y baja.
+  token      String    @unique
+  /// PENDING, SENT, FAILED, SKIPPED (se dio de baja antes de que le tocara).
+  status     String    @default("PENDING")
+  error      String?
+  sentAt     DateTime?
+  clickedAt  DateTime?
+
+  campaign EmailCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, email])
+  @@index([campaignId, status])
 }

@@ -1025,3 +1025,55 @@ export async function sendCustomMail(opts: {
     ...(opts.replyTo ? { replyTo: opts.replyTo } : {}),
   });
 }
+
+// ── Campañas ──────────────────────────────────────────────────
+
+/** Contenido de una campaña ya armado: cada tienda lo pinta con su marca. */
+export interface CampaignMailContent {
+  subject: string;
+  heading: string;
+  paragraphs: string[];
+  coupon: { code: string; label: string; terms: string[] } | null;
+  ctaLabel: string;
+  ctaUrl: string;
+  unsubscribeUrl: string;
+}
+
+export function campaignText(c: CampaignMailContent): string {
+  return (
+    `${c.heading}\n\n${c.paragraphs.join('\n\n')}\n\n` +
+    (c.coupon
+      ? `${c.coupon.label} con el código ${c.coupon.code}.\n${c.coupon.terms.map((t) => `· ${t}`).join('\n')}\n\n`
+      : '') +
+    `${c.ctaLabel}: ${c.ctaUrl}\n\nNo quiero recibir más promociones: ${c.unsubscribeUrl}\n`
+  );
+}
+
+/** Campaña de taupoc.cl, con la marca y el diseño oscuro de los demás correos. */
+export async function renderCampaignCL(c: CampaignMailContent): Promise<{ html: string; text: string }> {
+  const b = await brand();
+  const couponBlock = c.coupon
+    ? panel(
+        'Tu cupón',
+        `<span style="color:${CHALK};">${esc(c.coupon.label)}</span> con el código
+         <strong style="color:${ACCENT};letter-spacing:.12em;font-size:18px;">${esc(c.coupon.code)}</strong>.
+         Se aplica solo al entrar desde este correo.` +
+          (c.coupon.terms.length
+            ? `<div style="margin-top:8px;font-size:12px;color:${CHALK_FAINT};">${c.coupon.terms.map(esc).join(' · ')}</div>`
+            : ''),
+        ACCENT,
+      )
+    : '';
+  const body =
+    heading(b.storeName, ACCENT, esc(c.heading)) +
+    c.paragraphs.map((p) => `<p style="margin:0 0 14px;">${esc(p)}</p>`).join('') +
+    couponBlock +
+    button(c.ctaUrl, c.ctaLabel);
+  const footer = `Recibes este correo porque te suscribiste o compraste en
+    <a href="${b.siteUrl}" style="color:#5A6470;">taupoc.cl</a>.
+    <a href="${esc(c.unsubscribeUrl)}" style="color:#5A6470;">No quiero recibir más promociones</a>.`;
+  return {
+    html: layout({ title: c.subject, preheader: c.paragraphs[0] ?? c.heading, body, brand: b, footer }),
+    text: campaignText(c),
+  };
+}
