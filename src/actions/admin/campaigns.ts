@@ -8,6 +8,7 @@ import { requireAdmin } from '@/lib/auth';
 import {
   AUDIENCES,
   couponOffer,
+  parseEmails,
   processCampaign,
   sendCampaignTest,
   startCampaign,
@@ -42,7 +43,12 @@ async function readForm(formData: FormData, forSend: boolean) {
     .getAll('audiences')
     .map(String)
     .filter((a): a is Audience => (AUDIENCES as readonly string[]).includes(a));
-  if (forSend && audiences.length === 0) return { error: 'Marca al menos una lista de destinatarios.' } as const;
+  const manual = parseEmails(String(formData.get('manualEmails') ?? ''));
+  if (manual.invalid.length)
+    return { error: `Revisa estos correos: ${manual.invalid.slice(0, 5).join(', ')}.` } as const;
+  if (manual.valid.length > 500) return { error: 'Escribe como máximo 500 correos a mano; para más, usa una lista.' } as const;
+  if (forSend && audiences.length === 0 && manual.valid.length === 0)
+    return { error: 'Escribe al menos un correo o marca una lista de destinatarios.' } as const;
 
   const coupon = d.couponId ? await prisma.coupon.findUnique({ where: { id: d.couponId } }) : null;
   if (d.couponId && !coupon) return { error: 'El cupón elegido ya no existe.' } as const;
@@ -60,6 +66,7 @@ async function readForm(formData: FormData, forSend: boolean) {
       ctaLabel: d.ctaLabel,
       ctaPath: d.ctaPath,
       audiences,
+      manualEmails: manual.valid,
     },
     coupon,
   } as const;

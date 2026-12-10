@@ -76,11 +76,25 @@ async function optedOut(): Promise<Set<string>> {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Destinatarios finales: las listas juntas, sin repetidos ni bajas. */
-export async function resolveRecipients(store: Storefront, audiences: Audience[]): Promise<string[]> {
+/** Correos escritos a mano, separados por comas, espacios o saltos de línea. */
+export function parseEmails(text: string): { valid: string[]; invalid: string[] } {
+  const parts = text
+    .split(/[\s,;]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const valid = [...new Set(parts.filter((e) => EMAIL.test(e)))];
+  return { valid, invalid: parts.filter((e) => !EMAIL.test(e)) };
+}
+
+/** Destinatarios finales: las listas y los correos a mano, sin repetidos ni bajas. */
+export async function resolveRecipients(
+  store: Storefront,
+  audiences: Audience[],
+  manual: string[] = [],
+): Promise<string[]> {
   const [lists, out] = await Promise.all([Promise.all(audiences.map((a) => audienceEmails(store, a))), optedOut()]);
   const all = new Set<string>();
-  for (const list of lists)
+  for (const list of [...lists, manual])
     for (const raw of list) {
       const email = raw.trim().toLowerCase();
       if (EMAIL.test(email) && !out.has(email)) all.add(email);
@@ -194,8 +208,18 @@ export async function startCampaign(id: string): Promise<{ ok: boolean; message:
     return { ok: false, message: 'No hay proveedor de correo configurado (RESEND_API_KEY o SMTP).' };
   const campaign = await prisma.emailCampaign.findUnique({ where: { id } });
   if (!campaign || campaign.status !== 'DRAFT') return { ok: false, message: 'La campaña ya se envió.' };
-  const emails = await resolveRecipients(campaign.storefront as Storefront, campaign.audiences as Audience[]);
-  if (emails.length === 0) return { ok: false, message: 'Las listas elegidas no tienen destinatarios.' };
+  const emails = await resolveRecipients(
+    campaign.storefront as Storefront,
+    campaign.audiences as Audience[],
+    campaign.manualEmails,
+  );
+  if (emails.length === 0)
+    return {
+      ok: false,
+      message: campaign.manualEmails.length
+        ? 'No hay a quién enviar: los correos escritos se dieron de baja de las promociones.'
+        : 'Las listas elegidas no tienen destinatarios.',
+    };
   await prisma.$transaction([
     prisma.emailCampaignRecipient.createMany({
       data: emails.map((email) => ({ campaignId: id, email, token: newToken() })),
@@ -206,7 +230,15 @@ export async function startCampaign(id: string): Promise<{ ok: boolean; message:
       data: { status: 'SENDING', total: emails.length, startedAt: new Date() },
     }),
   ]);
-  return { ok: true, message: `Enviando a ${emails.length} personas.`, total: emails.length };
+  const out = await optedOut();
+  const skipped = campaign.manualEmails.filter((e) => out.has(e));
+  return {
+    ok: true,
+    message:
+      `Enviando a ${emails.length} ${emails.length === 1 ? 'persona' : 'personas'}.` +
+      (skipped.length ? ` No se envió a ${skipped.join(', ')}: se dio de baja de las promociones.` : ''),
+    total: emails.length,
+  };
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
